@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ServiceCombo extends Model
@@ -11,6 +12,7 @@ class ServiceCombo extends Model
     use HasFactory;
 
     protected $fillable = [
+        'sucursal_id',
         'codigo',
         'nombre',
         'descripcion',
@@ -30,10 +32,23 @@ class ServiceCombo extends Model
         ];
     }
 
+    public function sucursal(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class, 'sucursal_id');
+    }
+
     public function productos(): HasMany
     {
         return $this->hasMany(
             ServiceComboProduct::class,
+            'service_combo_id'
+        );
+    }
+
+    public function quotationItems(): HasMany
+    {
+        return $this->hasMany(
+            QuotationItem::class,
             'service_combo_id'
         );
     }

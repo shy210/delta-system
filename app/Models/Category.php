@@ -17,6 +17,9 @@ class Category extends Model
         'categoria_padre_id',
     ];
 
+    /**
+     * Categoría padre.
+     */
     public function categoriaPadre(): BelongsTo
     {
         return $this->belongsTo(
@@ -25,11 +28,25 @@ class Category extends Model
         );
     }
 
+    /**
+     * Subcategorías.
+     */
     public function subcategorias(): HasMany
     {
         return $this->hasMany(
             Category::class,
             'categoria_padre_id'
+        );
+    }
+
+    /**
+     * Productos que utilizan esta categoría.
+     */
+    public function products(): HasMany
+    {
+        return $this->hasMany(
+            Product::class,
+            'category_id'
         );
     }
 }

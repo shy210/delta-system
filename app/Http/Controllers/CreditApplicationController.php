@@ -17,13 +17,43 @@ use Throwable;
 class CreditApplicationController extends Controller
 {
     /**
-     * Mostrar el formulario para agregar una solicitud de crédito.
-     *
-     * Submódulo: Clientes > Aperturar crédito.
+     * Obtener el ID de la sucursal activa.
      */
-    public function create(): View
+    private function activeBranchId(): ?int
     {
-        $customers = Customer::query()
+        $branchId = session('sucursal_activa_id');
+
+        return $branchId ? (int) $branchId : null;
+    }
+
+    /**
+     * Obtener los clientes de la sucursal activa.
+     */
+    private function activeBranchCustomers()
+    {
+        $branchId = $this->activeBranchId();
+
+        return Customer::query()
+            ->where('branch_id', $branchId);
+    }
+
+    /**
+     * Mostrar el formulario para agregar una solicitud de crédito.
+     */
+    public function create(): View|RedirectResponse
+    {
+        $branchId = $this->activeBranchId();
+
+        if (!$branchId) {
+            return redirect()
+                ->route('branches.index')
+                ->with(
+                    'error',
+                    'Primero debes seleccionar una sucursal activa.'
+                );
+        }
+
+        $customers = $this->activeBranchCustomers()
             ->orderBy('nombre')
             ->orderBy('apellido_paterno')
             ->orderBy('apellido_materno')
@@ -37,20 +67,27 @@ class CreditApplicationController extends Controller
 
     /**
      * Guardar una nueva solicitud de crédito.
-     *
-     * Submódulo: Clientes > Aperturar crédito.
      */
     public function store(Request $request): RedirectResponse
     {
+        $branchId = $this->activeBranchId();
+
+        if (!$branchId) {
+            return redirect()
+                ->route('branches.index')
+                ->with(
+                    'error',
+                    'Primero debes seleccionar una sucursal activa.'
+                );
+        }
+
         $validated = $request->validate([
-            // Cliente
             'customer_id' => [
                 'required',
                 'integer',
                 'exists:customers,id',
             ],
 
-            // Datos adicionales
             'tipo_cliente' => [
                 'required',
                 'in:persona_fisica,persona_moral,empresa',
@@ -86,7 +123,6 @@ class CreditApplicationController extends Controller
                 'max:2000',
             ],
 
-            // Monto solicitado
             'cantidad_solicitada' => [
                 'required',
                 'numeric',
@@ -110,7 +146,6 @@ class CreditApplicationController extends Controller
                 'max:2000',
             ],
 
-            // Documentos requeridos
             'identificacion_oficial' => [
                 'required',
                 'file',
@@ -132,14 +167,12 @@ class CreditApplicationController extends Controller
                 'max:5120',
             ],
         ], [
-            // Cliente
             'customer_id.required' =>
                 'Debes seleccionar un cliente.',
 
             'customer_id.exists' =>
                 'El cliente seleccionado no existe.',
 
-            // Datos adicionales
             'tipo_cliente.required' =>
                 'Debes seleccionar el tipo de cliente.',
 
@@ -161,7 +194,6 @@ class CreditApplicationController extends Controller
             'observaciones_adicionales.max' =>
                 'Las observaciones adicionales no deben superar los 2000 caracteres.',
 
-            // Monto solicitado
             'cantidad_solicitada.required' =>
                 'Debes ingresar la cantidad solicitada.',
 
@@ -189,7 +221,6 @@ class CreditApplicationController extends Controller
             'observaciones_monto.max' =>
                 'Las observaciones del monto no deben superar los 2000 caracteres.',
 
-            // Documentos
             'identificacion_oficial.required' =>
                 'La identificación oficial es obligatoria.',
 
@@ -218,7 +249,7 @@ class CreditApplicationController extends Controller
                 'La constancia de situación fiscal es obligatoria.',
 
             'constancia_situacion_fiscal.file' =>
-                'La constancia de situación fiscal debe ser un archivo válido.',
+                'La constancia debe ser un archivo válido.',
 
             'constancia_situacion_fiscal.mimes' =>
                 'La constancia debe ser PDF, JPG, JPEG o PNG.',
@@ -227,72 +258,67 @@ class CreditApplicationController extends Controller
                 'La constancia no debe superar los 5 MB.',
         ]);
 
+        /*
+         * IMPORTANTE:
+         * El cliente seleccionado debe pertenecer a la sucursal activa.
+         */
+        $customer = $this->activeBranchCustomers()
+            ->whereKey($validated['customer_id'])
+            ->first();
+
+        if (!$customer) {
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'El cliente seleccionado no pertenece a la sucursal activa.'
+                );
+        }
+
         DB::beginTransaction();
 
         $storedFiles = [];
 
         try {
-            /*
-             * Crear la solicitud de crédito.
-             */
             $creditApplication = CreditApplication::create([
-                'customer_id' => $validated['customer_id'],
-
+                'customer_id' => $customer->id,
                 'estado' => 'pendiente',
-
                 'tipo_cliente' => $validated['tipo_cliente'],
-
                 'ocupacion_actividad' =>
                     $validated['ocupacion_actividad'],
-
                 'telefono_trabajo' =>
                     $validated['telefono_trabajo'] ?? null,
-
                 'referencia_personal' =>
                     $validated['referencia_personal'] ?? null,
-
                 'telefono_referencia' =>
                     $validated['telefono_referencia'] ?? null,
-
                 'observaciones_adicionales' =>
                     $validated['observaciones_adicionales'] ?? null,
-
                 'cantidad_solicitada' =>
                     $validated['cantidad_solicitada'],
-
                 'moneda' =>
                     $validated['moneda'],
-
                 'frecuencia_pago' =>
                     $validated['frecuencia_pago'],
-
                 'observaciones_monto' =>
                     $validated['observaciones_monto'] ?? null,
             ]);
 
-            /*
-             * Documentos que se deben guardar.
-             */
             $documents = [
                 [
                     'tipo_documento' => 'identificacion_oficial',
                     'file' => $request->file('identificacion_oficial'),
                 ],
-
                 [
                     'tipo_documento' => 'comprobante_domicilio',
                     'file' => $request->file('comprobante_domicilio'),
                 ],
-
                 [
                     'tipo_documento' => 'constancia_situacion_fiscal',
                     'file' => $request->file('constancia_situacion_fiscal'),
                 ],
             ];
 
-            /*
-             * Guardar los documentos relacionados con la solicitud.
-             */
             foreach ($documents as $document) {
                 $file = $document['file'];
 
@@ -321,9 +347,6 @@ class CreditApplicationController extends Controller
         } catch (Throwable $exception) {
             DB::rollBack();
 
-            /*
-             * Eliminar los archivos guardados si ocurre un error.
-             */
             foreach ($storedFiles as $storedFile) {
                 Storage::disk('public')->delete($storedFile);
             }
@@ -340,12 +363,21 @@ class CreditApplicationController extends Controller
     }
 
     /**
-     * Mostrar el listado de líneas o solicitudes de crédito.
-     *
-     * Submódulo: Clientes > Líneas de crédito.
+     * Mostrar las líneas de crédito de la sucursal activa.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
+        $branchId = $this->activeBranchId();
+
+        if (!$branchId) {
+            return redirect()
+                ->route('branches.index')
+                ->with(
+                    'error',
+                    'Primero debes seleccionar una sucursal activa.'
+                );
+        }
+
         $search = trim(
             (string) $request->input('search', '')
         );
@@ -353,72 +385,31 @@ class CreditApplicationController extends Controller
         $period = $request->input('period', 'all');
 
         $query = CreditApplication::query()
+            ->whereHas('customer', function ($query) use ($branchId) {
+                $query->where('branch_id', $branchId);
+            })
             ->with('customer')
             ->latest();
 
-        /*
-         * Búsqueda por cliente, empresa o correo.
-         */
         if ($search !== '') {
             $query->whereHas('customer', function ($customerQuery) use ($search) {
-                $customerQuery
-                    ->where('nombre', 'like', "%{$search}%")
-                    ->orWhere('apellido_paterno', 'like', "%{$search}%")
-                    ->orWhere('apellido_materno', 'like', "%{$search}%")
-                    ->orWhere('empresa', 'like', "%{$search}%")
-                    ->orWhere('correo', 'like', "%{$search}%")
-                    ->orWhere('telefono', 'like', "%{$search}%");
+                $customerQuery->where(function ($q) use ($search) {
+                    $q->where('nombre', 'like', "%{$search}%")
+                        ->orWhere('apellido_paterno', 'like', "%{$search}%")
+                        ->orWhere('apellido_materno', 'like', "%{$search}%")
+                        ->orWhere('empresa', 'like', "%{$search}%")
+                        ->orWhere('correo', 'like', "%{$search}%")
+                        ->orWhere('telefono', 'like', "%{$search}%");
+                });
             });
         }
 
-        /*
-         * Filtros de fecha.
-         */
-        switch ($period) {
-            case 'today':
-                $query->whereDate(
-                    'created_at',
-                    now()->toDateString()
-                );
-                break;
-
-            case 'yesterday':
-                $query->whereDate(
-                    'created_at',
-                    now()->subDay()->toDateString()
-                );
-                break;
-
-            case 'week':
-                $query->whereBetween('created_at', [
-                    now()->startOfWeek(),
-                    now()->endOfWeek(),
-                ]);
-                break;
-
-            case 'month':
-                $query->whereBetween('created_at', [
-                    now()->startOfMonth(),
-                    now()->endOfMonth(),
-                ]);
-                break;
-
-            case 'year':
-                $query->whereBetween('created_at', [
-                    now()->startOfYear(),
-                    now()->endOfYear(),
-                ]);
-                break;
-        }
+        $this->applyPeriodFilter($query, $period);
 
         $creditApplications = $query
             ->paginate(15)
             ->withQueryString();
 
-        /*
-         * La vista index.blade.php utiliza la variable
-         * $applications.
-         */
         return view(
             'credit_applications.index',
             [
@@ -434,7 +425,16 @@ class CreditApplicationController extends Controller
      */
     public function show(
         CreditApplication $creditApplication
-    ): View {
+    ): View|RedirectResponse {
+        if (!$this->belongsToActiveBranch($creditApplication)) {
+            return redirect()
+                ->route('credit-applications.index')
+                ->with(
+                    'error',
+                    'La línea de crédito no pertenece a la sucursal activa.'
+                );
+        }
+
         $creditApplication->load([
             'customer',
             'documents',
@@ -447,12 +447,21 @@ class CreditApplicationController extends Controller
     }
 
     /**
-     * Mostrar el formulario para editar una solicitud de crédito.
+     * Mostrar el formulario para editar una solicitud.
      */
     public function edit(
         CreditApplication $creditApplication
-    ): View {
-        $customers = Customer::query()
+    ): View|RedirectResponse {
+        if (!$this->belongsToActiveBranch($creditApplication)) {
+            return redirect()
+                ->route('credit-applications.index')
+                ->with(
+                    'error',
+                    'La línea de crédito no pertenece a la sucursal activa.'
+                );
+        }
+
+        $customers = $this->activeBranchCustomers()
             ->orderBy('nombre')
             ->orderBy('apellido_paterno')
             ->orderBy('apellido_materno')
@@ -476,21 +485,27 @@ class CreditApplicationController extends Controller
         Request $request,
         CreditApplication $creditApplication
     ): RedirectResponse {
+        if (!$this->belongsToActiveBranch($creditApplication)) {
+            return redirect()
+                ->route('credit-applications.index')
+                ->with(
+                    'error',
+                    'La línea de crédito no pertenece a la sucursal activa.'
+                );
+        }
+
         $validated = $request->validate([
-            // Cliente
             'customer_id' => [
                 'required',
                 'integer',
                 'exists:customers,id',
             ],
 
-            // Estado
             'estado' => [
                 'required',
                 'in:pendiente,aprobada,rechazada,cancelada',
             ],
 
-            // Datos adicionales
             'tipo_cliente' => [
                 'required',
                 'in:persona_fisica,persona_moral,empresa',
@@ -526,7 +541,6 @@ class CreditApplicationController extends Controller
                 'max:2000',
             ],
 
-            // Monto solicitado
             'cantidad_solicitada' => [
                 'required',
                 'numeric',
@@ -611,38 +625,44 @@ class CreditApplicationController extends Controller
                 'Las observaciones del monto no deben superar los 2000 caracteres.',
         ]);
 
+        /*
+         * El nuevo cliente también debe pertenecer
+         * a la sucursal activa.
+         */
+        $customer = $this->activeBranchCustomers()
+            ->whereKey($validated['customer_id'])
+            ->first();
+
+        if (!$customer) {
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'El cliente seleccionado no pertenece a la sucursal activa.'
+                );
+        }
+
         try {
             $creditApplication->update([
-                'customer_id' => $validated['customer_id'],
-
+                'customer_id' => $customer->id,
                 'estado' => $validated['estado'],
-
                 'tipo_cliente' => $validated['tipo_cliente'],
-
                 'ocupacion_actividad' =>
                     $validated['ocupacion_actividad'],
-
                 'telefono_trabajo' =>
                     $validated['telefono_trabajo'] ?? null,
-
                 'referencia_personal' =>
                     $validated['referencia_personal'] ?? null,
-
                 'telefono_referencia' =>
                     $validated['telefono_referencia'] ?? null,
-
                 'observaciones_adicionales' =>
                     $validated['observaciones_adicionales'] ?? null,
-
                 'cantidad_solicitada' =>
                     $validated['cantidad_solicitada'],
-
                 'moneda' =>
                     $validated['moneda'],
-
                 'frecuencia_pago' =>
                     $validated['frecuencia_pago'],
-
                 'observaciones_monto' =>
                     $validated['observaciones_monto'] ?? null,
             ]);
@@ -674,14 +694,20 @@ class CreditApplicationController extends Controller
     public function destroy(
         CreditApplication $creditApplication
     ): RedirectResponse {
+        if (!$this->belongsToActiveBranch($creditApplication)) {
+            return redirect()
+                ->route('credit-applications.index')
+                ->with(
+                    'error',
+                    'La línea de crédito no pertenece a la sucursal activa.'
+                );
+        }
+
         DB::beginTransaction();
 
         try {
             $creditApplication->load('documents');
 
-            /*
-             * Eliminar los archivos físicos de los documentos.
-             */
             foreach ($creditApplication->documents as $document) {
                 if (
                     $document->archivo &&
@@ -691,14 +717,8 @@ class CreditApplicationController extends Controller
                 }
             }
 
-            /*
-             * Eliminar los registros relacionados.
-             */
             $creditApplication->documents()->delete();
 
-            /*
-             * Eliminar la solicitud de crédito.
-             */
             $creditApplication->delete();
 
             DB::commit();
@@ -726,25 +746,32 @@ class CreditApplicationController extends Controller
     /**
      * Exportar solicitudes de crédito a Excel.
      */
-    public function exportExcel(Request $request)
-    {
-        $search = trim(
-            (string) $request->input('search', '')
-        );
+   public function exportExcel(Request $request)
+{
+    $branchId = (int) session('sucursal_activa_id');
 
-        $period = $request->input('period', 'all');
+    abort_unless($branchId > 0, 400, 'No hay una sucursal activa.');
 
-        return Excel::download(
-            new CreditApplicationsExport($search, $period),
-            'lineas_credito.xlsx'
-        );
-    }
+    $search = trim((string) $request->input('search', ''));
+    $period = $request->input('period', 'all');
+
+    return Excel::download(
+        new CreditApplicationsExport(
+            $branchId,
+            $search,
+            $period
+        ),
+        'lineas_credito.xlsx'
+    );
+}
 
     /**
      * Exportar solicitudes de crédito a PDF.
      */
     public function exportPdf(Request $request)
     {
+        $branchId = $this->activeBranchId();
+
         $search = trim(
             (string) $request->input('search', '')
         );
@@ -752,63 +779,14 @@ class CreditApplicationController extends Controller
         $period = $request->input('period', 'all');
 
         $query = CreditApplication::query()
+            ->whereHas('customer', function ($query) use ($branchId) {
+                $query->where('branch_id', $branchId);
+            })
             ->with('customer')
             ->latest();
 
-        /*
-         * Búsqueda por cliente, empresa o correo.
-         */
-        if ($search !== '') {
-            $query->whereHas('customer', function ($customerQuery) use ($search) {
-                $customerQuery
-                    ->where('nombre', 'like', "%{$search}%")
-                    ->orWhere('apellido_paterno', 'like', "%{$search}%")
-                    ->orWhere('apellido_materno', 'like', "%{$search}%")
-                    ->orWhere('empresa', 'like', "%{$search}%")
-                    ->orWhere('correo', 'like', "%{$search}%")
-                    ->orWhere('telefono', 'like', "%{$search}%");
-            });
-        }
-
-        /*
-         * Filtros de fecha.
-         */
-        switch ($period) {
-            case 'today':
-                $query->whereDate(
-                    'created_at',
-                    now()->toDateString()
-                );
-                break;
-
-            case 'yesterday':
-                $query->whereDate(
-                    'created_at',
-                    now()->subDay()->toDateString()
-                );
-                break;
-
-            case 'week':
-                $query->whereBetween('created_at', [
-                    now()->startOfWeek(),
-                    now()->endOfWeek(),
-                ]);
-                break;
-
-            case 'month':
-                $query->whereBetween('created_at', [
-                    now()->startOfMonth(),
-                    now()->endOfMonth(),
-                ]);
-                break;
-
-            case 'year':
-                $query->whereBetween('created_at', [
-                    now()->startOfYear(),
-                    now()->endOfYear(),
-                ]);
-                break;
-        }
+        $this->applySearchFilter($query, $search);
+        $this->applyPeriodFilter($query, $period);
 
         $creditApplications = $query->get();
 
@@ -827,10 +805,12 @@ class CreditApplicationController extends Controller
     }
 
     /**
-     * Mostrar la vista de impresión de solicitudes de crédito.
+     * Mostrar la vista de impresión.
      */
     public function print(Request $request)
     {
+        $branchId = $this->activeBranchId();
+
         $search = trim(
             (string) $request->input('search', '')
         );
@@ -838,27 +818,53 @@ class CreditApplicationController extends Controller
         $period = $request->input('period', 'all');
 
         $query = CreditApplication::query()
+            ->whereHas('customer', function ($query) use ($branchId) {
+                $query->where('branch_id', $branchId);
+            })
             ->with('customer')
             ->latest();
 
-        /*
-         * Búsqueda por cliente, empresa o correo.
-         */
-        if ($search !== '') {
-            $query->whereHas('customer', function ($customerQuery) use ($search) {
-                $customerQuery
-                    ->where('nombre', 'like', "%{$search}%")
+        $this->applySearchFilter($query, $search);
+        $this->applyPeriodFilter($query, $period);
+
+        $creditApplications = $query->get();
+
+        return view(
+            'credit_applications.print',
+            compact(
+                'creditApplications',
+                'search',
+                'period'
+            )
+        );
+    }
+
+    /**
+     * Aplicar búsqueda por cliente.
+     */
+    private function applySearchFilter($query, string $search): void
+    {
+        if ($search === '') {
+            return;
+        }
+
+        $query->whereHas('customer', function ($customerQuery) use ($search) {
+            $customerQuery->where(function ($q) use ($search) {
+                $q->where('nombre', 'like', "%{$search}%")
                     ->orWhere('apellido_paterno', 'like', "%{$search}%")
                     ->orWhere('apellido_materno', 'like', "%{$search}%")
                     ->orWhere('empresa', 'like', "%{$search}%")
                     ->orWhere('correo', 'like', "%{$search}%")
                     ->orWhere('telefono', 'like', "%{$search}%");
             });
-        }
+        });
+    }
 
-        /*
-         * Filtros de fecha.
-         */
+    /**
+     * Aplicar filtro de periodo.
+     */
+    private function applyPeriodFilter($query, string $period): void
+    {
         switch ($period) {
             case 'today':
                 $query->whereDate(
@@ -895,16 +901,23 @@ class CreditApplicationController extends Controller
                 ]);
                 break;
         }
+    }
 
-        $creditApplications = $query->get();
+    /**
+     * Comprobar si una solicitud pertenece a la sucursal activa.
+     */
+    private function belongsToActiveBranch(
+        CreditApplication $creditApplication
+    ): bool {
+        $branchId = $this->activeBranchId();
 
-        return view(
-            'credit_applications.print',
-            compact(
-                'creditApplications',
-                'search',
-                'period'
-            )
-        );
+        if (!$branchId) {
+            return false;
+        }
+
+        return $creditApplication
+            ->customer()
+            ->where('branch_id', $branchId)
+            ->exists();
     }
 }

@@ -37,6 +37,17 @@
             font-size: 10px;
         }
 
+        .branch {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 5px 8px;
+            background: #ecfeff;
+            color: #0e7490;
+            font-size: 9px;
+            font-weight: bold;
+            border-radius: 4px;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -76,11 +87,21 @@
 <body>
 
     <div class="header">
-        <h1 class="title">Proveedores</h1>
+
+        <h1 class="title">
+            Proveedores
+        </h1>
 
         <div class="subtitle">
             Listado de proveedores registrados en Delta System
         </div>
+
+        @if ($activeBranch)
+            <div class="branch">
+                Sucursal: {{ $activeBranch->nombre }}
+            </div>
+        @endif
+
     </div>
 
     <table>
@@ -89,12 +110,15 @@
                 <th>Nombre</th>
                 <th>WhatsApp</th>
                 <th>Teléfono</th>
+                <th>Correo electrónico</th>
                 <th>Fecha de registro</th>
             </tr>
         </thead>
 
         <tbody>
+
             @forelse ($suppliers as $supplier)
+
                 <tr>
                     <td>
                         {{ $supplier->nombre }}
@@ -108,17 +132,25 @@
                         {{ $supplier->telefono ?: '—' }}
                     </td>
 
+                    <td>
+                        {{ $supplier->correo ?: '—' }}
+                    </td>
+
                     <td class="center">
                         {{ $supplier->created_at?->format('d/m/Y H:i') ?? '—' }}
                     </td>
                 </tr>
+
             @empty
+
                 <tr>
-                    <td colspan="4" class="center">
-                        No hay proveedores registrados.
+                    <td colspan="5" class="center">
+                        No hay proveedores registrados en esta sucursal.
                     </td>
                 </tr>
+
             @endforelse
+
         </tbody>
     </table>
 

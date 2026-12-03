@@ -1338,31 +1338,7 @@
                                     <span class="text-red-500">*</span>
                                 </label>
 
-                                <select
-                                    id="branch_id"
-                                    name="branch_id"
-                                    required
-                                    class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                                >
-
-                                    <option value="">
-                                        Selecciona una sucursal
-                                    </option>
-
-                                    @foreach ($branches as $branch)
-
-                                        <option
-                                            value="{{ $branch->id }}"
-                                            @selected(old('branch_id') == $branch->id)
-                                        >
-                                            {{ $branch->nombre }}
-                                            —
-                                            {{ $branch->municipio }}, {{ $branch->estado }}
-                                        </option>
-
-                                    @endforeach
-
-                                </select>
+                                
 
                             </div>
 

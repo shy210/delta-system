@@ -1,7 +1,5 @@
-
 <x-app-layout>
-    
-    
+
     <style>
         @media print {
             body {
@@ -109,7 +107,6 @@
                 </a>
             </div>
 
-
             {{-- NAVEGACIÓN DE INVENTARIO --}}
             <div class="no-print mb-8 overflow-x-auto">
                 <div class="flex min-w-max gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -157,11 +154,9 @@
                 </div>
             </div>
 
-
             {{-- MENSAJE DE ÉXITO --}}
             @if (session('success'))
                 <div class="no-print mb-6 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300">
-
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
                         class="mt-0.5 h-5 w-5 shrink-0"
@@ -183,11 +178,9 @@
                 </div>
             @endif
 
-
             {{-- MENSAJE DE ERROR --}}
             @if (session('error'))
                 <div class="no-print mb-6 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
-
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
                         class="mt-0.5 h-5 w-5 shrink-0"
@@ -208,7 +201,6 @@
                     </p>
                 </div>
             @endif
-
 
             {{-- ÁREA DE IMPRESIÓN --}}
             <div id="products-print-area">
@@ -232,13 +224,11 @@
                     @endif
                 </div>
 
-
                 {{-- CONTENEDOR PRINCIPAL --}}
                 <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
                     {{-- ENCABEZADO DEL DIRECTORIO --}}
                     <div class="border-b border-slate-200 px-5 py-5 dark:border-slate-800 sm:px-7">
-
                         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 
                             <div>
@@ -251,36 +241,37 @@
                                 </p>
                             </div>
 
-
                             {{-- BOTONES DE EXPORTACIÓN --}}
                             <div class="no-print flex flex-wrap gap-2">
-{{-- EXCEL --}}
-<a
-    href="{{ route('products.export-excel', ['search' => $search]) }}"
-    class="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
->
-    <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="h-4 w-4"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        stroke-width="2"
-    >
-        <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"
-        />
-        <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M14 2v6h6M8 13l2 2-2 2m8-4l-2 2 2 2"
-        />
-    </svg>
 
-    Excel
-</a>
+                                {{-- EXCEL --}}
+                                <a
+                                    href="{{ route('products.export-excel', ['search' => $search]) }}"
+                                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
+                                >
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        class="h-4 w-4"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"
+                                        />
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            d="M14 2v6h6M8 13l2 2-2 2m8-4l-2 2 2 2"
+                                        />
+                                    </svg>
+
+                                    Excel
+                                </a>
+
                                 {{-- PDF --}}
                                 <a
                                     href="{{ route('products.export-pdf', ['search' => $search]) }}"
@@ -308,7 +299,6 @@
 
                                     PDF
                                 </a>
-
 
                                 {{-- IMPRIMIR --}}
                                 <button
@@ -343,10 +333,8 @@
                         </div>
                     </div>
 
-
                     {{-- BUSCADOR --}}
                     <div class="no-print border-b border-slate-200 bg-slate-50/70 px-5 py-5 dark:border-slate-800 dark:bg-slate-950/40 sm:px-7">
-
                         <form
                             action="{{ route('products.index') }}"
                             method="GET"
@@ -354,7 +342,6 @@
                         >
 
                             <div class="relative flex-1">
-
                                 <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
                                     <svg
                                         xmlns="http://www.w3.org/2000/svg"
@@ -382,7 +369,6 @@
                                 />
                             </div>
 
-
                             <button
                                 type="submit"
                                 class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
@@ -404,7 +390,6 @@
 
                                 Buscar
                             </button>
-
 
                             @if ($search)
                                 <a
@@ -432,7 +417,6 @@
                         </form>
                     </div>
 
-
                     {{-- CONTENIDO --}}
                     <div class="px-5 py-5 sm:px-7">
 
@@ -440,7 +424,6 @@
 
                             {{-- TABLA PARA COMPUTADORA --}}
                             <div class="hidden overflow-x-auto md:block">
-
                                 <table class="min-w-[1250px] divide-y divide-slate-200 dark:divide-slate-800">
 
                                     <thead>
@@ -497,7 +480,6 @@
                                         </tr>
                                     </thead>
 
-
                                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
 
                                         @foreach ($products as $product)
@@ -506,7 +488,6 @@
 
                                                 {{-- PRODUCTO --}}
                                                 <td class="px-4 py-5">
-
                                                     <div class="flex items-center gap-3">
 
                                                         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-sm font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
@@ -514,7 +495,6 @@
                                                         </div>
 
                                                         <div class="min-w-0">
-
                                                             <p class="font-semibold text-slate-900 dark:text-white">
                                                                 {{ $product->nombre }}
                                                             </p>
@@ -522,29 +502,23 @@
                                                             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                                                                 Código: {{ $product->codigo }}
                                                             </p>
-
                                                         </div>
 
                                                     </div>
-
                                                 </td>
-
 
                                                 {{-- CATEGORÍA --}}
                                                 <td class="px-4 py-5 text-sm text-slate-600 dark:text-slate-300">
                                                     {{ $product->categoriaRelacion?->nombre ?? $product->categoria ?? 'Sin categoría' }}
                                                 </td>
 
-
                                                 {{-- SUBCATEGORÍA --}}
                                                 <td class="px-4 py-5 text-sm text-slate-600 dark:text-slate-300">
                                                     {{ $product->subcategoria?->nombre ?? 'Sin subcategoría' }}
                                                 </td>
 
-
                                                 {{-- EXISTENCIA --}}
                                                 <td class="px-4 py-5 text-right">
-
                                                     @if ($product->maneja_series)
 
                                                         <span class="font-semibold text-slate-900 dark:text-white">
@@ -562,55 +536,45 @@
                                                         </span>
 
                                                     @endif
-
                                                 </td>
-
 
                                                 {{-- COSTO --}}
                                                 <td class="whitespace-nowrap px-4 py-5 text-right text-sm font-medium text-slate-700 dark:text-slate-300">
                                                     ${{ number_format((float) $product->costo_compra, 2) }}
                                                 </td>
 
-
                                                 {{-- PRECIO 1 --}}
                                                 <td class="whitespace-nowrap px-4 py-5 text-right text-sm font-semibold text-slate-900 dark:text-white">
                                                     ${{ number_format((float) $product->precio_publico, 2) }}
                                                 </td>
-
 
                                                 {{-- PRECIO 2 --}}
                                                 <td class="whitespace-nowrap px-4 py-5 text-right text-sm text-slate-600 dark:text-slate-300">
                                                     {{ $product->precio_2 !== null ? '$' . number_format((float) $product->precio_2, 2) : '—' }}
                                                 </td>
 
-
                                                 {{-- PRECIO 3 --}}
                                                 <td class="whitespace-nowrap px-4 py-5 text-right text-sm text-slate-600 dark:text-slate-300">
                                                     {{ $product->precio_3 !== null ? '$' . number_format((float) $product->precio_3, 2) : '—' }}
                                                 </td>
-
 
                                                 {{-- PRECIO 4 --}}
                                                 <td class="whitespace-nowrap px-4 py-5 text-right text-sm text-slate-600 dark:text-slate-300">
                                                     {{ $product->precio_4 !== null ? '$' . number_format((float) $product->precio_4, 2) : '—' }}
                                                 </td>
 
-
                                                 {{-- PRECIO 5 --}}
                                                 <td class="whitespace-nowrap px-4 py-5 text-right text-sm text-slate-600 dark:text-slate-300">
                                                     {{ $product->precio_5 !== null ? '$' . number_format((float) $product->precio_5, 2) : '—' }}
                                                 </td>
-
 
                                                 {{-- PRECIO 6 --}}
                                                 <td class="whitespace-nowrap px-4 py-5 text-right text-sm text-slate-600 dark:text-slate-300">
                                                     {{ $product->precio_6 !== null ? '$' . number_format((float) $product->precio_6, 2) : '—' }}
                                                 </td>
 
-
                                                 {{-- ACCIONES --}}
                                                 <td class="px-4 py-5">
-
                                                     <div class="flex items-center justify-end gap-2">
 
                                                         {{-- VER --}}
@@ -636,13 +600,12 @@
                                                                 <path
                                                                     stroke-linecap="round"
                                                                     stroke-linejoin="round"
-                                                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542-7z"
+                                                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
                                                                 />
                                                             </svg>
 
                                                             Ver
                                                         </a>
-
 
                                                         {{-- EDITAR --}}
                                                         <a
@@ -673,7 +636,6 @@
 
                                                             Editar
                                                         </a>
-
 
                                                         {{-- ELIMINAR --}}
                                                         <form
@@ -709,7 +671,6 @@
                                                         </form>
 
                                                     </div>
-
                                                 </td>
 
                                             </tr>
@@ -719,9 +680,7 @@
                                     </tbody>
 
                                 </table>
-
                             </div>
-
 
                             {{-- TARJETAS PARA CELULAR --}}
                             <div class="space-y-4 md:hidden">
@@ -757,7 +716,6 @@
 
                                         </div>
 
-
                                         {{-- INFORMACIÓN --}}
                                         <div class="grid grid-cols-2 gap-4 border-y border-slate-200 py-4 dark:border-slate-800">
 
@@ -771,7 +729,6 @@
                                                 </p>
                                             </div>
 
-
                                             <div>
                                                 <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
                                                     Subcategoría
@@ -781,7 +738,6 @@
                                                     {{ $product->subcategoria?->nombre ?? 'Sin subcategoría' }}
                                                 </p>
                                             </div>
-
 
                                             <div>
                                                 <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -797,7 +753,6 @@
                                                 </p>
                                             </div>
 
-
                                             <div>
                                                 <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
                                                     Costo
@@ -809,7 +764,6 @@
                                             </div>
 
                                         </div>
-
 
                                         {{-- PRECIOS --}}
                                         <div class="mt-4">
@@ -830,7 +784,6 @@
                                                     </p>
                                                 </div>
 
-
                                                 @for ($i = 2; $i <= 6; $i++)
 
                                                     @php
@@ -839,6 +792,7 @@
                                                     @endphp
 
                                                     <div class="rounded-xl bg-white p-3 dark:bg-slate-900">
+
                                                         <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                                                             Precio {{ $i }}
                                                         </p>
@@ -846,6 +800,7 @@
                                                         <p class="mt-1 text-sm font-bold text-slate-900 dark:text-white">
                                                             {{ $price !== null ? '$' . number_format((float) $price, 2) : '—' }}
                                                         </p>
+
                                                     </div>
 
                                                 @endfor
@@ -853,7 +808,6 @@
                                             </div>
 
                                         </div>
-
 
                                         {{-- ACCIONES --}}
                                         <div class="mt-4 grid grid-cols-3 gap-2">
@@ -887,7 +841,6 @@
                                                 Ver
                                             </a>
 
-
                                             {{-- EDITAR --}}
                                             <a
                                                 href="{{ route('products.edit', $product) }}"
@@ -916,7 +869,6 @@
 
                                                 Editar
                                             </a>
-
 
                                             {{-- ELIMINAR --}}
                                             <form
@@ -988,11 +940,9 @@
 
                                 </div>
 
-
                                 <h3 class="mt-5 text-lg font-bold text-slate-900 dark:text-white">
                                     Ningún dato disponible en esta tabla
                                 </h3>
-
 
                                 <p class="mx-auto mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">
 
@@ -1007,7 +957,6 @@
                                     @endif
 
                                 </p>
-
 
                                 @if ($search)
 
@@ -1049,7 +998,6 @@
                         @endif
 
                     </div>
-
 
                     {{-- PAGINACIÓN --}}
                     @if ($products->hasPages())

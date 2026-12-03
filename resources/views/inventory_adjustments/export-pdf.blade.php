@@ -21,15 +21,30 @@
             font-size: 18px;
         }
 
+        .header {
+            margin-bottom: 10px;
+        }
+
         .subtitle {
-            margin-top: 4px;
+            margin-top: 5px;
             color: #64748b;
             font-size: 9px;
         }
 
+        .branch {
+            margin-top: 6px;
+            color: #0891b2;
+            font-size: 9px;
+            font-weight: bold;
+        }
+
         .filter {
             margin-top: 8px;
+            padding: 6px 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
             color: #475569;
+            font-size: 8px;
         }
 
         table {
@@ -41,15 +56,20 @@
         th {
             background: #0f172a;
             color: white;
-            padding: 7px;
+            padding: 7px 6px;
             text-align: left;
-            font-size: 8px;
+            font-size: 7.5px;
         }
 
         td {
             border-bottom: 1px solid #e2e8f0;
             padding: 6px;
             vertical-align: top;
+            font-size: 8px;
+        }
+
+        tr:nth-child(even) td {
+            background: #f8fafc;
         }
 
         .entrada {
@@ -77,27 +97,47 @@
             font-weight: bold;
         }
 
+        .empty {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+        }
+
         .footer {
             margin-top: 18px;
             color: #64748b;
             font-size: 8px;
+        }
+
+        .footer strong {
+            color: #334155;
         }
     </style>
 </head>
 
 <body>
 
-    <h1>Ajustes de inventario</h1>
+    <div class="header">
 
-    <div class="subtitle">
-        Reporte generado el {{ now()->format('d/m/Y H:i') }}
-    </div>
+        <h1>
+            Ajustes de inventario
+        </h1>
 
-    @if ($search)
-        <div class="filter">
-            Filtro aplicado: "{{ $search }}"
+        <div class="subtitle">
+            Reporte generado el {{ now()->format('d/m/Y H:i') }}
         </div>
-    @endif
+
+        <div class="branch">
+            Sucursal: {{ $activeBranch->nombre }}
+        </div>
+
+        @if ($search)
+            <div class="filter">
+                Filtro aplicado: "{{ $search }}"
+            </div>
+        @endif
+
+    </div>
 
     <table>
         <thead>
@@ -116,70 +156,106 @@
         </thead>
 
         <tbody>
+
             @forelse ($adjustments as $adjustment)
+
                 <tr>
 
+                    {{-- Tipo --}}
                     <td>
                         <span class="{{ $adjustment->tipo }}">
                             {{ $adjustment->tipo === 'entrada' ? 'Entrada' : 'Salida' }}
                         </span>
                     </td>
 
+                    {{-- Operación --}}
                     <td>
                         {{ $adjustment->descripcion ?: 'Ajuste de inventario' }}
                     </td>
 
+                    {{-- Producto --}}
                     <td>
                         {{ $adjustment->producto?->nombre ?? 'Producto eliminado' }}
                     </td>
 
+                    {{-- Código --}}
                     <td>
                         {{ $adjustment->codigo_barras ?? $adjustment->producto?->codigo ?? '—' }}
                     </td>
 
+                    {{-- Cantidad --}}
                     <td>
                         {{ number_format((float) $adjustment->cantidad, 2) }}
                     </td>
 
+                    {{-- Fecha registro --}}
                     <td>
-                        {{ $adjustment->created_at?->format('d/m/Y H:i') }}
+                        {{ $adjustment->created_at?->format('d/m/Y H:i') ?? '—' }}
                     </td>
 
+                    {{-- Usuario registro --}}
                     <td>
                         {{ $adjustment->usuarioRegistro?->name ?? '—' }}
                     </td>
 
+                    {{-- Usuario aprobación --}}
                     <td>
                         {{ $adjustment->usuarioAprobo?->name ?? '—' }}
                     </td>
 
+                    {{-- Fecha aprobación --}}
                     <td>
                         {{ $adjustment->fecha_aprobacion?->format('d/m/Y H:i') ?? '—' }}
                     </td>
 
+                    {{-- Estatus --}}
                     <td>
+
                         @if ($adjustment->estatus === 'aprobado')
-                            <span class="aprobado">Aprobado</span>
+
+                            <span class="aprobado">
+                                Aprobado
+                            </span>
+
                         @elseif ($adjustment->estatus === 'rechazado')
-                            <span class="rechazado">Rechazado</span>
+
+                            <span class="rechazado">
+                                Rechazado
+                            </span>
+
                         @else
-                            <span class="pendiente">Pendiente</span>
+
+                            <span class="pendiente">
+                                Pendiente
+                            </span>
+
                         @endif
+
                     </td>
 
                 </tr>
+
             @empty
+
                 <tr>
-                    <td colspan="10">
-                        No hay ajustes registrados.
+                    <td colspan="10" class="empty">
+                        No hay ajustes registrados en esta sucursal.
                     </td>
                 </tr>
+
             @endforelse
+
         </tbody>
     </table>
 
     <div class="footer">
-        Total de registros: {{ $adjustments->count() }}
+        <strong>Sucursal:</strong>
+        {{ $activeBranch->nombre }}
+
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+
+        <strong>Total de registros:</strong>
+        {{ $adjustments->count() }}
     </div>
 
 </body>

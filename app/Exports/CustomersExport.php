@@ -5,7 +5,6 @@ namespace App\Exports;
 use App\Models\Customer;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
@@ -23,15 +22,20 @@ class CustomersExport implements
     WithColumnWidths
 {
     private ?string $search;
+    private int $branchId;
 
-    public function __construct(?string $search = null)
-    {
+    public function __construct(
+        int $branchId,
+        ?string $search = null
+    ) {
+        $this->branchId = $branchId;
         $this->search = trim($search ?? '');
     }
 
     public function collection(): Collection
     {
-        $query = Customer::query();
+        $query = Customer::query()
+            ->where('branch_id', $this->branchId);
 
         if ($this->search !== '') {
             $search = mb_strtolower($this->search);
@@ -79,8 +83,11 @@ class CustomersExport implements
                 $customer->apellido_paterno . ' ' .
                 $customer->apellido_materno
             ),
+
             $customer->telefono,
+
             $customer->whatsapp,
+
             $customer->correo,
         ];
     }
@@ -106,16 +113,19 @@ class CustomersExport implements
                     'rgb' => 'FFFFFF',
                 ],
             ],
+
             'fill' => [
                 'fillType' => Fill::FILL_SOLID,
                 'startColor' => [
                     'rgb' => '1E293B',
                 ],
             ],
+
             'alignment' => [
                 'horizontal' => Alignment::HORIZONTAL_CENTER,
                 'vertical' => Alignment::VERTICAL_CENTER,
             ],
+
             'borders' => [
                 'allBorders' => [
                     'borderStyle' => Border::BORDER_THIN,
@@ -137,9 +147,11 @@ class CustomersExport implements
                         'rgb' => '334155',
                     ],
                 ],
+
                 'alignment' => [
                     'vertical' => Alignment::VERTICAL_CENTER,
                 ],
+
                 'borders' => [
                     'allBorders' => [
                         'borderStyle' => Border::BORDER_THIN,

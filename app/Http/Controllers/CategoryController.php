@@ -81,22 +81,44 @@ class CategoryController extends Controller
             ],
         ], [
             'nombre.required' => 'El nombre de la categoría es obligatorio.',
-
             'nombre.string' => 'El nombre de la categoría no es válido.',
-
             'nombre.max' => 'El nombre de la categoría no puede superar los 255 caracteres.',
 
             'tipo.required' => 'Selecciona el tipo de categoría.',
-
             'tipo.in' => 'El tipo de categoría seleccionado no es válido.',
 
             'categoria_padre_id.required' => 'Selecciona una categoría padre.',
-
             'categoria_padre_id.exists' => 'La categoría padre seleccionada no existe.',
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Categoría padre
+        |--------------------------------------------------------------------------
+        */
+
         if ($validated['tipo'] === 'padre') {
             $validated['categoria_padre_id'] = null;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Si es hija, el padre seleccionado debe ser realmente una categoría
+        | de tipo padre.
+        |--------------------------------------------------------------------------
+        */
+
+        if ($validated['tipo'] === 'hija') {
+            $parentCategory = Category::find($validated['categoria_padre_id']);
+
+            if (!$parentCategory || $parentCategory->tipo !== 'padre') {
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        'categoria_padre_id' =>
+                            'La categoría seleccionada como padre no es válida.',
+                    ]);
+            }
         }
 
         Category::create($validated);
@@ -166,19 +188,41 @@ class CategoryController extends Controller
             ],
         ], [
             'nombre.required' => 'El nombre de la categoría es obligatorio.',
-
             'nombre.string' => 'El nombre de la categoría no es válido.',
-
             'nombre.max' => 'El nombre de la categoría no puede superar los 255 caracteres.',
 
             'tipo.required' => 'Selecciona el tipo de categoría.',
-
             'tipo.in' => 'El tipo de categoría seleccionado no es válido.',
 
             'categoria_padre_id.required' => 'Selecciona una categoría padre.',
-
             'categoria_padre_id.exists' => 'La categoría padre seleccionada no existe.',
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Una categoría padre no puede convertirse en hija si tiene
+        | subcategorías asociadas.
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $category->tipo === 'padre' &&
+            $validated['tipo'] === 'hija' &&
+            $category->subcategorias()->exists()
+        ) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'tipo' =>
+                        'No puedes convertir esta categoría en hija porque tiene subcategorías asociadas.',
+                ]);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Si cambia a categoría padre, eliminamos el padre anterior.
+        |--------------------------------------------------------------------------
+        */
 
         if ($validated['tipo'] === 'padre') {
             $validated['categoria_padre_id'] = null;
@@ -186,26 +230,42 @@ class CategoryController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Evitar que una categoría sea su propia categoría padre
+        | Si es hija, validamos que el padre sea realmente una categoría
+        | padre.
         |--------------------------------------------------------------------------
         */
 
-        if (
-            $validated['tipo'] === 'hija' &&
-            (int) $validated['categoria_padre_id'] === (int) $category->id
-        ) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'categoria_padre_id' => 'Una categoría no puede ser su propia categoría padre.',
-                ]);
+        if ($validated['tipo'] === 'hija') {
+
+            /*
+            | Una categoría no puede ser su propio padre.
+            */
+
+            if (
+                (int) $validated['categoria_padre_id'] ===
+                (int) $category->id
+            ) {
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        'categoria_padre_id' =>
+                            'Una categoría no puede ser su propia categoría padre.',
+                    ]);
+            }
+
+            $parentCategory = Category::find(
+                $validated['categoria_padre_id']
+            );
+
+            if (!$parentCategory || $parentCategory->tipo !== 'padre') {
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        'categoria_padre_id' =>
+                            'La categoría seleccionada como padre no es válida.',
+                    ]);
+            }
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Si cambia de padre a hija, se valida correctamente.
-        |--------------------------------------------------------------------------
-        */
 
         $category->update($validated);
 
@@ -219,6 +279,12 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category)
     {
+        /*
+        |--------------------------------------------------------------------------
+        | No permitir eliminar categorías que tengan subcategorías.
+        |--------------------------------------------------------------------------
+        */
+
         if ($category->subcategorias()->exists()) {
             return redirect()
                 ->route('categories.index')
@@ -228,11 +294,30 @@ class CategoryController extends Controller
                 );
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | No permitir eliminar una categoría que esté siendo utilizada
+        | por productos.
+        |--------------------------------------------------------------------------
+        */
+
+        if ($category->products()->exists()) {
+            return redirect()
+                ->route('categories.index')
+                ->with(
+                    'error',
+                    'No puedes eliminar esta categoría porque está asociada a uno o más productos.'
+                );
+        }
+
         $category->delete();
 
         return redirect()
             ->route('categories.index')
-            ->with('success', 'Categoría eliminada correctamente.');
+            ->with(
+                'success',
+                'Categoría eliminada correctamente.'
+            );
     }
 
     /**
@@ -261,7 +346,11 @@ class CategoryController extends Controller
                     $q->where('nombre', 'like', '%' . $search . '%')
                         ->orWhere('tipo', 'like', '%' . $search . '%')
                         ->orWhereHas('categoriaPadre', function ($parentQuery) use ($search) {
-                            $parentQuery->where('nombre', 'like', '%' . $search . '%');
+                            $parentQuery->where(
+                                'nombre',
+                                'like',
+                                '%' . $search . '%'
+                            );
                         });
                 });
             })

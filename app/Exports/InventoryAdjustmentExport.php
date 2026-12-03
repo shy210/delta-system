@@ -20,33 +20,79 @@ class InventoryAdjustmentExport implements
 {
     protected ?string $search;
 
-    public function __construct(?string $search = null)
-    {
+    protected int $branchId;
+
+    public function __construct(
+        ?string $search = null,
+        int $branchId = 0
+    ) {
         $this->search = $search;
+        $this->branchId = $branchId;
     }
 
     public function collection(): Collection
     {
         return InventoryAdjustment::query()
+            ->whereHas('producto', function ($query) {
+                $query->where(
+                    'sucursal_id',
+                    $this->branchId
+                );
+            })
             ->with([
-                'producto',
+                'producto.sucursal',
                 'usuarioRegistro',
                 'usuarioAprobo',
             ])
             ->when($this->search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
-                    $q->where('tipo', 'like', "%{$search}%")
-                        ->orWhere('descripcion', 'like', "%{$search}%")
-                        ->orWhere('codigo_barras', 'like', "%{$search}%")
-                        ->orWhere('estatus', 'like', "%{$search}%")
-                        ->orWhereHas('producto', function ($productQuery) use ($search) {
-                            $productQuery
-                                ->where('nombre', 'like', "%{$search}%")
-                                ->orWhere('codigo', 'like', "%{$search}%");
-                        })
-                        ->orWhereHas('usuarioRegistro', function ($userQuery) use ($search) {
-                            $userQuery->where('name', 'like', "%{$search}%");
-                        });
+
+                    $q->where(
+                        'tipo',
+                        'like',
+                        "%{$search}%"
+                    )
+                        ->orWhere(
+                            'descripcion',
+                            'like',
+                            "%{$search}%"
+                        )
+                        ->orWhere(
+                            'codigo_barras',
+                            'like',
+                            "%{$search}%"
+                        )
+                        ->orWhere(
+                            'estatus',
+                            'like',
+                            "%{$search}%"
+                        )
+                        ->orWhereHas(
+                            'producto',
+                            function ($productQuery) use ($search) {
+                                $productQuery
+                                    ->where(
+                                        'nombre',
+                                        'like',
+                                        "%{$search}%"
+                                    )
+                                    ->orWhere(
+                                        'codigo',
+                                        'like',
+                                        "%{$search}%"
+                                    );
+                            }
+                        )
+                        ->orWhereHas(
+                            'usuarioRegistro',
+                            function ($userQuery) use ($search) {
+                                $userQuery->where(
+                                    'name',
+                                    'like',
+                                    "%{$search}%"
+                                );
+                            }
+                        );
                 });
             })
             ->latest()
@@ -56,6 +102,7 @@ class InventoryAdjustmentExport implements
     public function headings(): array
     {
         return [
+            'Sucursal',
             'Tipo',
             'Operación',
             'Producto',
@@ -72,13 +119,18 @@ class InventoryAdjustmentExport implements
     public function map($adjustment): array
     {
         return [
+            $adjustment->producto?->sucursal?->nombre
+                ?? 'Sin sucursal',
+
             $adjustment->tipo === 'entrada'
                 ? 'Entrada'
                 : 'Salida',
 
-            $adjustment->descripcion ?: 'Ajuste de inventario',
+            $adjustment->descripcion
+                ?: 'Ajuste de inventario',
 
-            $adjustment->producto?->nombre ?? 'Producto eliminado',
+            $adjustment->producto?->nombre
+                ?? 'Producto eliminado',
 
             $adjustment->codigo_barras
                 ?? $adjustment->producto?->codigo
@@ -86,14 +138,20 @@ class InventoryAdjustmentExport implements
 
             (float) $adjustment->cantidad,
 
-            $adjustment->created_at?->format('d/m/Y H:i'),
+            $adjustment->created_at?->format(
+                'd/m/Y H:i'
+            ) ?? '—',
 
-            $adjustment->usuarioRegistro?->name ?? 'Sin usuario',
+            $adjustment->usuarioRegistro?->name
+                ?? 'Sin usuario',
 
-            $adjustment->usuarioAprobo?->name ?? 'Pendiente',
+            $adjustment->usuarioAprobo?->name
+                ?? 'Pendiente',
 
             $adjustment->fecha_aprobacion
-                ? $adjustment->fecha_aprobacion->format('d/m/Y H:i')
+                ? $adjustment->fecha_aprobacion->format(
+                    'd/m/Y H:i'
+                )
                 : 'Pendiente',
 
             match ($adjustment->estatus) {
@@ -114,12 +172,15 @@ class InventoryAdjustmentExport implements
                         'rgb' => 'FFFFFF',
                     ],
                 ],
+
                 'fill' => [
                     'fillType' => 'solid',
+
                     'startColor' => [
                         'rgb' => '0F172A',
                     ],
                 ],
+
                 'alignment' => [
                     'horizontal' => 'center',
                     'vertical' => 'center',

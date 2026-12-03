@@ -11,14 +11,20 @@ class RoleMiddleware
     /**
      * Handle an incoming request.
      */
-    public function handle(Request $request, Closure $next, ...$roles): Response
-    {
+    public function handle(
+        Request $request,
+        Closure $next,
+        ...$roles
+    ): Response {
         if (!$request->user()) {
             return redirect()->route('login');
         }
 
-        if (!in_array($request->user()->role, $roles)) {
-            abort(403, 'No tienes permiso para realizar esta acción.');
+        if (!in_array($request->user()->role, $roles, true)) {
+            abort(
+                403,
+                'No tienes permiso para realizar esta acción.'
+            );
         }
 
         return $next($request);

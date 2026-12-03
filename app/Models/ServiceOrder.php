@@ -5,12 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ServiceOrder extends Model
 {
     protected $fillable = [
         'customer_id',
         'branch_id',
+        'usuario_recibio_id',
+        'tecnico_id',
         'estado',
         'problema_reportado',
         'solucion',
@@ -36,27 +39,42 @@ class ServiceOrder extends Model
         ];
     }
 
-    /**
-     * Cliente de la orden.
-     */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
     }
 
-    /**
-     * Sucursal / locación de la orden.
-     */
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
     }
 
-    /**
-     * Dispositivo asociado a la orden.
-     */
+    public function usuarioRecibio(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'usuario_recibio_id');
+    }
+
+    public function tecnico(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'tecnico_id');
+    }
+
     public function device(): HasOne
     {
         return $this->hasOne(Device::class);
+    }
+
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(ServiceOrderAttachment::class);
+    }
+
+    public function getSaldoPendienteAttribute(): float
+    {
+        return max(
+            0,
+            (float) $this->costo_total -
+            (float) $this->anticipo
+        );
     }
 }

@@ -13,22 +13,76 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class CustomerController extends Controller
 {
+    /**
+     * Obtener la sucursal activa y comprobar
+     * que el usuario tenga acceso a ella.
+     */
+    private function activeBranchId(): int
+    {
+        $branchId = session('sucursal_activa_id');
+
+        if (!$branchId) {
+            abort(403, 'No hay una sucursal activa seleccionada.');
+        }
+
+        $hasAccess = auth()->user()
+            ->branches()
+            ->where('branches.id', $branchId)
+            ->exists();
+
+        if (!$hasAccess) {
+            abort(403, 'No tienes acceso a la sucursal activa.');
+        }
+
+        return (int) $branchId;
+    }
+
+    /**
+     * Comprobar que el cliente pertenece
+     * a la sucursal activa.
+     */
+    private function ensureBelongsToActiveBranch(Customer $customer): void
+    {
+        $branchId = $this->activeBranchId();
+
+        abort_unless(
+            (int) $customer->branch_id === $branchId,
+            404
+        );
+    }
+
+    /**
+     * Mostrar clientes de la sucursal activa.
+     */
     public function index()
     {
-        $customers = Customer::with('user')
+        $branchId = $this->activeBranchId();
+
+        $customers = Customer::with('user', 'branch')
+            ->where('branch_id', $branchId)
             ->latest()
             ->get();
 
         return view('admin.clientes.index', compact('customers'));
     }
 
+    /**
+     * Formulario para crear cliente.
+     */
     public function create()
     {
+        $this->activeBranchId();
+
         return view('admin.clientes.create');
     }
 
+    /**
+     * Guardar nuevo cliente.
+     */
     public function store(Request $request)
     {
+        $branchId = $this->activeBranchId();
+
         $validated = $request->validate([
             'nombre' => 'required|string|max:255',
             'apellido_paterno' => 'required|string|max:255',
@@ -37,12 +91,14 @@ class CustomerController extends Controller
 
             'pais' => 'required|string|max:100',
             'whatsapp' => 'required|string|max:20',
+
             'correo' => [
                 'required',
                 'email',
                 'max:255',
                 'unique:users,email',
             ],
+
             'contacto_alternativo' => 'nullable|string|max:255',
 
             'codigo_postal' => 'required|string|max:10',
@@ -66,7 +122,7 @@ class CustomerController extends Controller
             'empresa' => 'required|string|max:255',
         ]);
 
-        DB::transaction(function () use ($validated) {
+        DB::transaction(function () use ($validated, $branchId) {
 
             $user = User::create([
                 'name' => trim(
@@ -74,6 +130,7 @@ class CustomerController extends Controller
                     $validated['apellido_paterno'] . ' ' .
                     $validated['apellido_materno']
                 ),
+
                 'email' => $validated['correo'],
                 'password' => 'Delta12345',
                 'role' => 'client',
@@ -82,6 +139,7 @@ class CustomerController extends Controller
             Customer::create([
                 ...$validated,
                 'user_id' => $user->id,
+                'branch_id' => $branchId,
             ]);
         });
 
@@ -90,20 +148,48 @@ class CustomerController extends Controller
             ->with('success', 'El cliente se agregó correctamente.');
     }
 
+    /**
+     * Mostrar un cliente.
+     */
     public function show(Customer $customer)
     {
-        $customer->load('user');
+        $this->ensureBelongsToActiveBranch($customer);
 
-        return view('admin.clientes.show', compact('customer'));
+        $customer->load(
+            'user',
+            'branch'
+        );
+
+        return view(
+            'admin.clientes.show',
+            compact('customer')
+        );
     }
 
+    /**
+     * Formulario para editar cliente.
+     */
     public function edit(Customer $customer)
     {
-        return view('admin.clientes.edit', compact('customer'));
+        $this->ensureBelongsToActiveBranch($customer);
+
+        $customer->load('user');
+
+        return view(
+            'admin.clientes.edit',
+            compact('customer')
+        );
     }
 
-    public function update(Request $request, Customer $customer)
-    {
+    /**
+     * Actualizar cliente.
+     */
+    public function update(
+        Request $request,
+        Customer $customer
+    ) {
+        $this->ensureBelongsToActiveBranch($customer);
+
         $validated = $request->validate([
             'nombre' => 'required|string|max:255',
             'apellido_paterno' => 'required|string|max:255',
@@ -112,12 +198,15 @@ class CustomerController extends Controller
 
             'pais' => 'required|string|max:100',
             'whatsapp' => 'required|string|max:20',
+
             'correo' => [
                 'required',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')->ignore($customer->user_id),
+                Rule::unique('users', 'email')
+                    ->ignore($customer->user_id),
             ],
+
             'contacto_alternativo' => 'nullable|string|max:255',
 
             'codigo_postal' => 'required|string|max:10',
@@ -145,14 +234,17 @@ class CustomerController extends Controller
 
             $customer->update($validated);
 
-            $customer->user->update([
-                'name' => trim(
-                    $validated['nombre'] . ' ' .
-                    $validated['apellido_paterno'] . ' ' .
-                    $validated['apellido_materno']
-                ),
-                'email' => $validated['correo'],
-            ]);
+            if ($customer->user) {
+                $customer->user->update([
+                    'name' => trim(
+                        $validated['nombre'] . ' ' .
+                        $validated['apellido_paterno'] . ' ' .
+                        $validated['apellido_materno']
+                    ),
+
+                    'email' => $validated['correo'],
+                ]);
+            }
         });
 
         return redirect()
@@ -160,65 +252,117 @@ class CustomerController extends Controller
             ->with('success', 'El cliente se actualizó correctamente.');
     }
 
+    /**
+     * Eliminar cliente.
+     */
     public function destroy(Customer $customer)
     {
-        $customer->delete();
+        $this->ensureBelongsToActiveBranch($customer);
+
+        DB::transaction(function () use ($customer) {
+
+            $user = $customer->user;
+
+            $customer->delete();
+
+            if ($user) {
+                $user->delete();
+            }
+        });
 
         return redirect()
             ->route('customers.index')
             ->with('success', 'El cliente se eliminó correctamente.');
     }
 
+    /**
+     * Exportar clientes a Excel.
+     */
     public function exportExcel(Request $request)
     {
-        $search = trim((string) $request->input('search', ''));
+        $branchId = $this->activeBranchId();
+
+        $search = trim(
+            (string) $request->input('search', '')
+        );
 
         return Excel::download(
-            new CustomersExport($search),
+            new CustomersExport(
+                $branchId,
+                $search
+            ),
             'clientes.xlsx'
         );
     }
 
+    /**
+     * Exportar clientes a PDF.
+     */
     public function exportPdf(Request $request)
-{
-    $search = trim((string) $request->input('search', ''));
+    {
+        $branchId = $this->activeBranchId();
 
-    $query = Customer::query();
+        $search = trim(
+            (string) $request->input('search', '')
+        );
 
-    if ($search !== '') {
-        $search = mb_strtolower($search);
+        $query = Customer::query()
+            ->where('branch_id', $branchId);
 
-        $query->where(function ($q) use ($search) {
-            $q->whereRaw(
-                "LOWER(CONCAT_WS(' ', nombre, apellido_paterno, apellido_materno)) LIKE ?",
-                ["%{$search}%"]
+        if ($search !== '') {
+
+            $search = mb_strtolower($search);
+
+            $query->where(function ($q) use ($search) {
+
+                $q->whereRaw(
+                    "LOWER(
+                        CONCAT_WS(
+                            ' ',
+                            nombre,
+                            apellido_paterno,
+                            apellido_materno
+                        )
+                    ) LIKE ?",
+                    ["%{$search}%"]
+                )
+
+                ->orWhereRaw(
+                    'LOWER(telefono) LIKE ?',
+                    ["%{$search}%"]
+                )
+
+                ->orWhereRaw(
+                    'LOWER(whatsapp) LIKE ?',
+                    ["%{$search}%"]
+                )
+
+                ->orWhereRaw(
+                    'LOWER(correo) LIKE ?',
+                    ["%{$search}%"]
+                );
+            });
+        }
+
+        $customers = $query
+            ->latest()
+            ->get();
+
+        $pdf = Pdf::loadView(
+            'admin.clientes.pdf',
+            compact(
+                'customers',
+                'search'
             )
-            ->orWhereRaw(
-                'LOWER(telefono) LIKE ?',
-                ["%{$search}%"]
-            )
-            ->orWhereRaw(
-                'LOWER(whatsapp) LIKE ?',
-                ["%{$search}%"]
-            )
-            ->orWhereRaw(
-                'LOWER(correo) LIKE ?',
-                ["%{$search}%"]
-            );
-        });
+        );
+
+        $pdf->setPaper(
+            'a4',
+            'portrait'
+        );
+
+        return $pdf->download(
+            'clientes.pdf'
+        );
     }
-
-    $customers = $query
-        ->latest()
-        ->get();
-
-    $pdf = Pdf::loadView(
-        'admin.clientes.pdf',
-        compact('customers', 'search')
-    );
-
-    $pdf->setPaper('a4', 'portrait');
-
-    return $pdf->download('clientes.pdf');
-}
 }

@@ -1,4 +1,5 @@
 <x-app-layout>
+
     <x-slot name="header">
         <div class="flex flex-col gap-1">
             <h2 class="text-xl font-semibold text-slate-800 dark:text-slate-100">
@@ -64,6 +65,17 @@
                         </p>
                     </div>
 
+                    {{-- Sucursal --}}
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                            Sucursal
+                        </p>
+
+                        <div class="mt-1 inline-flex items-center rounded-lg bg-cyan-50 px-2.5 py-1 text-sm font-medium text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300">
+                            {{ $supplier->sucursal?->nombre ?? 'No asignada' }}
+                        </div>
+                    </div>
+
                     {{-- WhatsApp --}}
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
@@ -87,7 +99,7 @@
                     </div>
 
                     {{-- Correo --}}
-                    <div>
+                    <div class="md:col-span-2">
                         <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                             Correo electrónico
                         </p>
@@ -169,4 +181,5 @@
 
         </div>
     </div>
+
 </x-app-layout>

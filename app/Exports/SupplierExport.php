@@ -24,15 +24,18 @@ class SupplierExport implements
     WithTitle
 {
     protected string $search;
+    protected int $branchId;
 
-    public function __construct(?string $search = null)
+    public function __construct(?string $search = null, int $branchId)
     {
         $this->search = $search ?? '';
+        $this->branchId = $branchId;
     }
 
     public function collection(): Enumerable
     {
         return Supplier::query()
+            ->where('sucursal_id', $this->branchId)
             ->when($this->search !== '', function ($query) {
                 $search = $this->search;
 

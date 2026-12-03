@@ -15,6 +15,7 @@ class QuotationItem extends Model
         'tipo',
         'product_id',
         'service_id',
+        'service_combo_id',
         'nombre',
         'descripcion',
         'cantidad',
@@ -33,8 +34,35 @@ class QuotationItem extends Model
         ];
     }
 
-    public function quotation(): BelongsTo
+    public function cotizacion(): BelongsTo
     {
-        return $this->belongsTo(Quotation::class);
+        return $this->belongsTo(
+            Quotation::class,
+            'quotation_id'
+        );
+    }
+
+    public function producto(): BelongsTo
+    {
+        return $this->belongsTo(
+            Product::class,
+            'product_id'
+        );
+    }
+
+    public function servicio(): BelongsTo
+    {
+        return $this->belongsTo(
+            Service::class,
+            'service_id'
+        );
+    }
+
+    public function servicioCombo(): BelongsTo
+    {
+        return $this->belongsTo(
+            ServiceCombo::class,
+            'service_combo_id'
+        );
     }
 }

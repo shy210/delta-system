@@ -10,6 +10,7 @@ class Customer extends Model
 {
     protected $fillable = [
         'user_id',
+        'branch_id',
         'nombre',
         'apellido_paterno',
         'apellido_materno',
@@ -49,6 +50,14 @@ class Customer extends Model
     }
 
     /**
+     * Sucursal a la que pertenece el cliente.
+     */
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
+    }
+
+    /**
      * Órdenes de servicio del cliente.
      */
     public function serviceOrders(): HasMany
@@ -63,4 +72,12 @@ class Customer extends Model
     {
         return $this->hasMany(CreditApplication::class);
     }
+
+    public function quotations(): HasMany
+{
+    return $this->hasMany(
+        Quotation::class,
+        'customer_id'
+    );
+}
 }

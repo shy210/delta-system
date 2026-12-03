@@ -21,34 +21,44 @@ class BranchController extends Controller
     }
 
     public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'nombre' => 'required|string|max:255',
-            'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'pais' => 'required|string|max:100',
-            'moneda' => 'required|in:MXN,USD,EUR',
-            'telefono' => 'required|string|max:20',
-            'descripcion' => 'nullable|string',
-            'codigo_postal' => 'required|string|max:10',
-            'estado' => 'required|string|max:100',
-            'municipio' => 'required|string|max:100',
-            'colonia' => 'required|string|max:150',
-            'calle' => 'required|string|max:255',
-            'numero_exterior' => 'required|string|max:20',
-            'numero_interior' => 'nullable|string|max:20',
-        ]);
+{
+    $validated = $request->validate([
+        'nombre' => 'required|string|max:255',
+        'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        'pais' => 'required|string|max:100',
+        'moneda' => 'required|in:MXN,USD,EUR',
+        'telefono' => 'required|string|max:20',
+        'descripcion' => 'nullable|string',
+        'codigo_postal' => 'required|string|max:10',
+        'estado' => 'required|string|max:100',
+        'municipio' => 'required|string|max:100',
+        'colonia' => 'required|string|max:150',
+        'calle' => 'required|string|max:255',
+        'numero_exterior' => 'required|string|max:20',
+        'numero_interior' => 'nullable|string|max:20',
+    ]);
 
-        if ($request->hasFile('logo')) {
-            $validated['logo'] = $request->file('logo')
-                ->store('logos/sucursales', 'public');
-        }
-
-        Branch::create($validated);
-
-        return redirect()
-            ->route('branches.index')
-            ->with('success', 'La sucursal se creó correctamente.');
+    if ($request->hasFile('logo')) {
+        $validated['logo'] = $request->file('logo')
+            ->store('logos/sucursales', 'public');
     }
+
+    $branch = Branch::create($validated);
+
+    // Asignar automáticamente la nueva sucursal al usuario administrador
+    $branch->users()->syncWithoutDetaching([
+        auth()->id(),
+    ]);
+
+    // Si todavía no hay sucursal activa, usar esta
+    if (!session()->has('active_branch_id')) {
+        session(['active_branch_id' => $branch->id]);
+    }
+
+    return redirect()
+        ->route('branches.index')
+        ->with('success', 'La sucursal se creó correctamente.');
+}
 
     public function show(Branch $branch)
     {

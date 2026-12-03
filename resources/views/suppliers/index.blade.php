@@ -69,6 +69,7 @@
             <div class="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
 
                 <div>
+
                     <div class="mb-3 flex items-center gap-2">
                         <span class="h-2.5 w-2.5 rounded-full bg-slate-700 dark:bg-slate-300"></span>
 
@@ -77,13 +78,24 @@
                         </span>
                     </div>
 
-                    <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-                        Proveedores
-                    </h1>
+                    <div class="flex flex-wrap items-center gap-3">
+
+                        <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+                            Proveedores
+                        </h1>
+
+                        @if ($activeBranch)
+                            <span class="inline-flex items-center rounded-full bg-cyan-50 px-3 py-1.5 text-xs font-bold text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-300">
+                                Sucursal: {{ $activeBranch->nombre }}
+                            </span>
+                        @endif
+
+                    </div>
 
                     <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
                         Administra los proveedores y la información de contacto asociada al inventario.
                     </p>
+
                 </div>
 
                 <a
@@ -107,55 +119,59 @@
 
                     Nuevo proveedor
                 </a>
+
             </div>
 
 
-           {{-- NAVEGACIÓN DE INVENTARIO --}}
-<div class="no-print mb-8 overflow-x-auto">
-    <div class="flex min-w-max gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            {{-- NAVEGACIÓN DE INVENTARIO --}}
+            <div class="no-print mb-8 overflow-x-auto">
 
-        {{-- PRODUCTOS --}}
-        <a
-            href="{{ route('products.index') }}"
-            class="rounded-xl px-4 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-        >
-            Productos
-        </a>
+                <div class="flex min-w-max gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
-        {{-- CATEGORÍAS --}}
-        <a
-            href="{{ route('categories.index') }}"
-            class="rounded-xl px-4 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-        >
-            Categorías
-        </a>
+                    {{-- PRODUCTOS --}}
+                    <a
+                        href="{{ route('products.index') }}"
+                        class="rounded-xl px-4 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                    >
+                        Productos
+                    </a>
 
-        {{-- PROVEEDORES --}}
-        <a
-            href="{{ route('suppliers.index') }}"
-            class="rounded-xl px-4 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-        >
-            Proveedores
-        </a>
+                    {{-- CATEGORÍAS --}}
+                    <a
+                        href="{{ route('categories.index') }}"
+                        class="rounded-xl px-4 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                    >
+                        Categorías
+                    </a>
 
-        {{-- AJUSTES --}}
-        <a
-            href="{{ route('inventory-adjustments.index') }}"
-            class="rounded-xl px-4 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-        >
-            Ajustes
-        </a>
+                    {{-- PROVEEDORES --}}
+                    <a
+                        href="{{ route('suppliers.index') }}"
+                        class="rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-sm dark:bg-white dark:text-slate-900"
+                    >
+                        Proveedores
+                    </a>
 
-        {{-- SERVICIOS COMBO --}}
-        <a
-            href="{{ route('service-combos.index') }}"
-            class="rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-sm dark:bg-white dark:text-slate-900"
-        >
-            Servicios combo
-        </a>
+                    {{-- AJUSTES --}}
+                    <a
+                        href="{{ route('inventory-adjustments.index') }}"
+                        class="rounded-xl px-4 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                    >
+                        Ajustes
+                    </a>
 
-    </div>
-</div>
+                    {{-- SERVICIOS COMBO --}}
+                    <a
+                        href="{{ route('service-combos.index') }}"
+                        class="rounded-xl px-4 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                    >
+                        Servicios combo
+                    </a>
+
+                </div>
+
+            </div>
+
 
             {{-- MENSAJE DE ÉXITO --}}
             @if (session('success'))
@@ -225,6 +241,13 @@
                         Proveedores
                     </h1>
 
+                    @if ($activeBranch)
+                        <p>
+                            Sucursal:
+                            {{ $activeBranch->nombre }}
+                        </p>
+                    @endif
+
                     <p>
                         Fecha de impresión:
                         {{ now()->format('d/m/Y H:i') }}
@@ -250,9 +273,19 @@
 
                             <div>
 
-                                <h2 class="text-lg font-bold text-slate-900 dark:text-white">
-                                    Directorio de proveedores
-                                </h2>
+                                <div class="flex flex-wrap items-center gap-3">
+
+                                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+                                        Directorio de proveedores
+                                    </h2>
+
+                                    @if ($activeBranch)
+                                        <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                            {{ $activeBranch->nombre }}
+                                        </span>
+                                    @endif
+
+                                </div>
 
                                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                                     Consulta, administra y controla los proveedores registrados en el inventario.
@@ -407,6 +440,7 @@
                                 type="submit"
                                 class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
                             >
+
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
                                     class="h-4 w-4"
@@ -423,6 +457,7 @@
                                 </svg>
 
                                 Buscar
+
                             </button>
 
 
@@ -433,6 +468,7 @@
                                     class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                                     title="Limpiar búsqueda"
                                 >
+
                                     <svg
                                         xmlns="http://www.w3.org/2000/svg"
                                         class="h-5 w-5"
@@ -447,6 +483,7 @@
                                             d="M6 18L18 6M6 6l12 12"
                                         />
                                     </svg>
+
                                 </a>
 
                             @endif
@@ -560,6 +597,7 @@
                                                             class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                                                             title="Ver proveedor"
                                                         >
+
                                                             <svg
                                                                 xmlns="http://www.w3.org/2000/svg"
                                                                 class="mr-1.5 h-4 w-4"
@@ -582,6 +620,7 @@
                                                             </svg>
 
                                                             Ver
+
                                                         </a>
 
 
@@ -591,6 +630,7 @@
                                                             class="inline-flex items-center justify-center rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-100 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/50"
                                                             title="Editar proveedor"
                                                         >
+
                                                             <svg
                                                                 xmlns="http://www.w3.org/2000/svg"
                                                                 class="mr-1.5 h-4 w-4"
@@ -613,6 +653,7 @@
                                                             </svg>
 
                                                             Editar
+
                                                         </a>
 
 
@@ -631,6 +672,7 @@
                                                                 class="inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-900/50"
                                                                 title="Eliminar proveedor"
                                                             >
+
                                                                 <svg
                                                                     xmlns="http://www.w3.org/2000/svg"
                                                                     class="mr-1.5 h-4 w-4"
@@ -647,6 +689,7 @@
                                                                 </svg>
 
                                                                 Eliminar
+
                                                             </button>
 
                                                         </form>
@@ -778,6 +821,7 @@
                                                 href="{{ route('suppliers.show', $supplier) }}"
                                                 class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-2 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                                             >
+
                                                 <svg
                                                     xmlns="http://www.w3.org/2000/svg"
                                                     class="mr-1 h-4 w-4"
@@ -800,6 +844,7 @@
                                                 </svg>
 
                                                 Ver
+
                                             </a>
 
 
@@ -808,6 +853,7 @@
                                                 href="{{ route('suppliers.edit', $supplier) }}"
                                                 class="inline-flex items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-2 py-2.5 text-xs font-bold text-blue-700 transition hover:bg-blue-100 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-300"
                                             >
+
                                                 <svg
                                                     xmlns="http://www.w3.org/2000/svg"
                                                     class="mr-1 h-4 w-4"
@@ -830,6 +876,7 @@
                                                 </svg>
 
                                                 Editar
+
                                             </a>
 
 
@@ -847,6 +894,7 @@
                                                     type="submit"
                                                     class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 bg-red-50 px-2 py-2.5 text-xs font-bold text-red-700 transition hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
                                                 >
+
                                                     <svg
                                                         xmlns="http://www.w3.org/2000/svg"
                                                         class="mr-1 h-4 w-4"
@@ -863,6 +911,7 @@
                                                     </svg>
 
                                                     Eliminar
+
                                                 </button>
 
                                             </form>
@@ -919,7 +968,7 @@
 
                                     @else
 
-                                        Todavía no se han registrado proveedores.
+                                        Todavía no se han registrado proveedores en esta sucursal.
 
                                     @endif
 
@@ -941,6 +990,7 @@
                                         href="{{ route('suppliers.create') }}"
                                         class="no-print mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
                                     >
+
                                         <svg
                                             xmlns="http://www.w3.org/2000/svg"
                                             class="h-5 w-5"
@@ -957,6 +1007,7 @@
                                         </svg>
 
                                         Crear proveedor
+
                                     </a>
 
                                 @endif

@@ -4,11 +4,19 @@
 
             <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <p class="text-sm font-semibold text-cyan-600 dark:text-cyan-400">
-                        Inventario / Ajustes
-                    </p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <p class="text-sm font-semibold text-cyan-600 dark:text-cyan-400">
+                            Inventario / Ajustes
+                        </p>
 
-                    <h1 class="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
+                        <span class="text-slate-300 dark:text-slate-700">/</span>
+
+                        <span class="inline-flex items-center rounded-full bg-cyan-50 px-3 py-1 text-xs font-bold text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-300">
+                            Sucursal: {{ $inventoryAdjustment->producto?->sucursal?->nombre ?? 'Sin sucursal' }}
+                        </span>
+                    </div>
+
+                    <h1 class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
                         Detalle del ajuste
                     </h1>
 
@@ -19,17 +27,33 @@
 
                 <a
                     href="{{ route('inventory-adjustments.index') }}"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M15 19l-7-7 7-7"
+                        />
+                    </svg>
+
                     Regresar
                 </a>
             </div>
 
             <div class="space-y-6">
 
+                {{-- Tipo y estatus --}}
                 <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
-                    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
 
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -50,23 +74,31 @@
                         </div>
 
                         <div>
-                            @if ($inventoryAdjustment->estatus === 'aprobado')
-                                <span class="inline-flex rounded-full bg-emerald-100 px-4 py-2 text-sm font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
-                                    Aprobado
-                                </span>
-                            @elseif ($inventoryAdjustment->estatus === 'rechazado')
-                                <span class="inline-flex rounded-full bg-red-100 px-4 py-2 text-sm font-bold text-red-700 dark:bg-red-950/50 dark:text-red-300">
-                                    Rechazado
-                                </span>
-                            @else
-                                <span class="inline-flex rounded-full bg-amber-100 px-4 py-2 text-sm font-bold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
-                                    Pendiente
-                                </span>
-                            @endif
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                                Estatus
+                            </p>
+
+                            <div class="mt-2">
+                                @if ($inventoryAdjustment->estatus === 'aprobado')
+                                    <span class="inline-flex rounded-full bg-emerald-100 px-4 py-2 text-sm font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                                        Aprobado
+                                    </span>
+                                @elseif ($inventoryAdjustment->estatus === 'rechazado')
+                                    <span class="inline-flex rounded-full bg-red-100 px-4 py-2 text-sm font-bold text-red-700 dark:bg-red-950/50 dark:text-red-300">
+                                        Rechazado
+                                    </span>
+                                @else
+                                    <span class="inline-flex rounded-full bg-amber-100 px-4 py-2 text-sm font-bold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+                                        Pendiente
+                                    </span>
+                                @endif
+                            </div>
                         </div>
+
                     </div>
                 </div>
 
+                {{-- Producto --}}
                 <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">
@@ -97,7 +129,7 @@
 
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-slate-400">
-                                Cantidad
+                                Cantidad del ajuste
                             </p>
 
                             <p class="mt-1 text-xl font-bold text-slate-900 dark:text-white">
@@ -114,9 +146,21 @@
                                 {{ number_format((float) ($inventoryAdjustment->producto?->stock ?? 0), 2) }}
                             </p>
                         </div>
+
+                        <div class="sm:col-span-2">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                                Sucursal
+                            </p>
+
+                            <p class="mt-1 font-semibold text-slate-900 dark:text-white">
+                                {{ $inventoryAdjustment->producto?->sucursal?->nombre ?? 'Sin sucursal' }}
+                            </p>
+                        </div>
+
                     </div>
                 </div>
 
+                {{-- Descripción --}}
                 <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">
@@ -129,12 +173,14 @@
                             Operación / descripción
                         </p>
 
-                        <div class="mt-2 rounded-2xl bg-slate-50 p-4 text-sm text-slate-700 dark:bg-slate-950 dark:text-slate-300">
+                        <div class="mt-2 rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-slate-700 dark:bg-slate-950 dark:text-slate-300">
                             {{ $inventoryAdjustment->descripcion ?: 'Ajuste de inventario' }}
                         </div>
+
                     </div>
                 </div>
 
+                {{-- Registro --}}
                 <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">
@@ -145,34 +191,36 @@
 
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-slate-400">
-                                Usuario registro
+                                Usuario de registro
                             </p>
 
                             <p class="mt-1 font-semibold text-slate-900 dark:text-white">
                                 {{ $inventoryAdjustment->usuarioRegistro?->name ?? '—' }}
                             </p>
 
-                            <p class="mt-1 text-xs text-slate-500">
-                                {{ $inventoryAdjustment->created_at?->format('d/m/Y H:i') }}
+                            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                {{ $inventoryAdjustment->created_at?->format('d/m/Y H:i') ?? '—' }}
                             </p>
                         </div>
 
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-slate-400">
-                                Usuario aprobó
+                                Usuario que procesó
                             </p>
 
                             <p class="mt-1 font-semibold text-slate-900 dark:text-white">
                                 {{ $inventoryAdjustment->usuarioAprobo?->name ?? 'Pendiente' }}
                             </p>
 
-                            <p class="mt-1 text-xs text-slate-500">
+                            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                                 {{ $inventoryAdjustment->fecha_aprobacion?->format('d/m/Y H:i') ?? 'Pendiente' }}
                             </p>
                         </div>
+
                     </div>
                 </div>
 
+                {{-- Acciones --}}
                 @if ($inventoryAdjustment->estatus === 'pendiente')
                     <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
 
@@ -205,6 +253,7 @@
                                 Aprobar ajuste
                             </button>
                         </form>
+
                     </div>
                 @endif
 

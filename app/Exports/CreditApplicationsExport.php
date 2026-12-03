@@ -23,18 +23,28 @@ class CreditApplicationsExport implements
 {
     private ?string $search;
     private ?string $period;
+    private int $branchId;
 
     public function __construct(
+        int $branchId,
         ?string $search = null,
         ?string $period = null
     ) {
+        $this->branchId = $branchId;
         $this->search = trim($search ?? '');
         $this->period = $period;
     }
 
     public function collection(): Collection
     {
-        $query = CreditApplication::with('customer');
+        $query = CreditApplication::query()
+            ->with('customer')
+            ->whereHas('customer', function ($customerQuery) {
+                $customerQuery->where(
+                    'branch_id',
+                    $this->branchId
+                );
+            });
 
         if ($this->search !== '') {
             $search = mb_strtolower($this->search);
@@ -63,7 +73,10 @@ class CreditApplicationsExport implements
 
         if ($this->period) {
             match ($this->period) {
-                'today' => $query->whereDate('created_at', today()),
+                'today' => $query->whereDate(
+                    'created_at',
+                    today()
+                ),
 
                 'yesterday' => $query->whereDate(
                     'created_at',
@@ -75,10 +88,14 @@ class CreditApplicationsExport implements
                     now()->endOfWeek(),
                 ]),
 
-                'month' => $query->whereMonth('created_at', now()->month)
+                'month' => $query
+                    ->whereMonth('created_at', now()->month)
                     ->whereYear('created_at', now()->year),
 
-                'year' => $query->whereYear('created_at', now()->year),
+                'year' => $query->whereYear(
+                    'created_at',
+                    now()->year
+                ),
 
                 default => null,
             };
@@ -120,9 +137,18 @@ class CreditApplicationsExport implements
         return [
             $nombreCliente,
 
-            $creditApplication->tipo_cliente === 'persona_fisica'
-                ? 'Persona física'
-                : 'Persona moral',
+            match ($creditApplication->tipo_cliente) {
+                'persona_fisica' => 'Persona física',
+                'persona_moral' => 'Persona moral',
+                'empresa' => 'Empresa',
+                default => ucfirst(
+                    str_replace(
+                        '_',
+                        ' ',
+                        $creditApplication->tipo_cliente
+                    )
+                ),
+            },
 
             $creditApplication->ocupacion_actividad,
 

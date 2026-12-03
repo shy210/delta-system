@@ -12,6 +12,7 @@ class Quotation extends Model
     use HasFactory;
 
     protected $fillable = [
+        'sucursal_id',
         'folio',
         'customer_id',
         'user_id',
@@ -36,18 +37,35 @@ class Quotation extends Model
         ];
     }
 
-    public function customer(): BelongsTo
+    public function sucursal(): BelongsTo
     {
-        return $this->belongsTo(Customer::class);
+        return $this->belongsTo(
+            Branch::class,
+            'sucursal_id'
+        );
     }
 
-    public function user(): BelongsTo
+    public function cliente(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(
+            Customer::class,
+            'customer_id'
+        );
+    }
+
+    public function usuario(): BelongsTo
+    {
+        return $this->belongsTo(
+            User::class,
+            'user_id'
+        );
     }
 
     public function items(): HasMany
     {
-        return $this->hasMany(QuotationItem::class);
+        return $this->hasMany(
+            QuotationItem::class,
+            'quotation_id'
+        );
     }
 }

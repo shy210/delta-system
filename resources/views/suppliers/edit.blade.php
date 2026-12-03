@@ -1,4 +1,5 @@
 <x-app-layout>
+
     <x-slot name="header">
         <div class="flex flex-col gap-1">
             <h2 class="text-xl font-semibold text-slate-800 dark:text-slate-100">
@@ -16,9 +17,7 @@
 
             @if ($errors->any())
                 <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900/50 dark:bg-red-950/30">
-
                     <div class="flex items-start gap-3">
-
                         <svg
                             class="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400"
                             xmlns="http://www.w3.org/2000/svg"
@@ -45,7 +44,6 @@
                                 @endforeach
                             </ul>
                         </div>
-
                     </div>
                 </div>
             @endif
@@ -60,9 +58,7 @@
 
                 <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
 
-                    {{-- Encabezado --}}
                     <div class="border-b border-slate-200 px-6 py-5 dark:border-slate-700">
-
                         <div class="flex items-center gap-3">
 
                             <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300">
@@ -93,20 +89,18 @@
                             </div>
 
                         </div>
-
                     </div>
 
-                    {{-- Campos --}}
                     <div class="grid gap-5 p-6 md:grid-cols-2">
 
                         {{-- Nombre --}}
                         <div class="md:col-span-2">
-
                             <label
                                 for="nombre"
                                 class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
                             >
-                                Nombre <span class="text-red-500">*</span>
+                                Nombre
+                                <span class="text-red-500">*</span>
                             </label>
 
                             <input
@@ -126,12 +120,10 @@
                                     {{ $message }}
                                 </p>
                             @enderror
-
                         </div>
 
                         {{-- WhatsApp --}}
                         <div>
-
                             <label
                                 for="whatsapp"
                                 class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
@@ -154,12 +146,10 @@
                                     {{ $message }}
                                 </p>
                             @enderror
-
                         </div>
 
                         {{-- Teléfono --}}
                         <div>
-
                             <label
                                 for="telefono"
                                 class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
@@ -182,12 +172,10 @@
                                     {{ $message }}
                                 </p>
                             @enderror
-
                         </div>
 
                         {{-- Correo --}}
                         <div class="md:col-span-2">
-
                             <label
                                 for="correo"
                                 class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
@@ -210,12 +198,10 @@
                                     {{ $message }}
                                 </p>
                             @enderror
-
                         </div>
 
                         {{-- Dirección --}}
                         <div class="md:col-span-2">
-
                             <label
                                 for="direccion"
                                 class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
@@ -237,7 +223,6 @@
                                     {{ $message }}
                                 </p>
                             @enderror
-
                         </div>
 
                     </div>
@@ -276,9 +261,9 @@
                     </button>
 
                 </div>
-
             </form>
 
         </div>
     </div>
+
 </x-app-layout>

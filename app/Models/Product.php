@@ -19,7 +19,7 @@ class Product extends Model
         'marca',
         'descripcion',
 
-        // Relaciones de Inventario
+        // Relaciones de inventario
         'supplier_id',
         'category_id',
         'subcategory_id',
@@ -32,13 +32,11 @@ class Product extends Model
         'aplica_descuento',
         'descripcion_larga',
 
-        // Precios existentes
+        // Precios
         'precio_publico',
         'precio_mayoreo',
         'precio_tecnicos',
         'costo_compra',
-
-        // Precios de Inventario
         'ganancia_porcentaje',
         'precio_2',
         'precio_3',
@@ -63,29 +61,20 @@ class Product extends Model
             'precio_mayoreo' => 'decimal:2',
             'precio_tecnicos' => 'decimal:2',
             'costo_compra' => 'decimal:2',
-
             'ganancia_porcentaje' => 'decimal:2',
             'precio_2' => 'decimal:2',
             'precio_3' => 'decimal:2',
             'precio_4' => 'decimal:2',
             'precio_5' => 'decimal:2',
             'precio_6' => 'decimal:2',
-
             'stock' => 'decimal:2',
             'stock_minimo' => 'decimal:2',
             'stock_maximo' => 'decimal:2',
-
             'aplica_descuento' => 'boolean',
             'maneja_series' => 'boolean',
             'activo' => 'boolean',
         ];
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Relaciones
-    |--------------------------------------------------------------------------
-    */
 
     public function proveedor(): BelongsTo
     {
@@ -108,15 +97,23 @@ class Product extends Model
     }
 
     public function series(): HasMany
-{
-    return $this->hasMany(ProductSeries::class, 'product_id');
-}
+    {
+        return $this->hasMany(ProductSeries::class, 'product_id');
+    }
 
-public function combos(): HasMany
-{
-    return $this->hasMany(
-        ServiceComboProduct::class,
-        'product_id'
-    );
-}
+    public function combos(): HasMany
+    {
+        return $this->hasMany(
+            ServiceComboProduct::class,
+            'product_id'
+        );
+    }
+
+    public function quotationItems(): HasMany
+    {
+        return $this->hasMany(
+            QuotationItem::class,
+            'product_id'
+        );
+    }
 }

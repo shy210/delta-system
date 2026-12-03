@@ -4,11 +4,19 @@
 
             <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <p class="text-sm font-semibold text-cyan-600 dark:text-cyan-400">
-                        Inventario
-                    </p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <p class="text-sm font-semibold text-cyan-600 dark:text-cyan-400">
+                            Inventario
+                        </p>
 
-                    <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                        <span class="text-slate-300 dark:text-slate-700">/</span>
+
+                        <span class="inline-flex items-center rounded-full bg-cyan-50 px-3 py-1 text-xs font-bold text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-300">
+                            Sucursal: {{ $activeBranch->nombre }}
+                        </span>
+                    </div>
+
+                    <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
                         Agregar ajuste
                     </h1>
 
@@ -21,13 +29,19 @@
                     href="{{ route('inventory-adjustments.index') }}"
                     class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg"
-                         class="h-4 w-4"
-                         fill="none"
-                         viewBox="0 0 24 24"
-                         stroke="currentColor"
-                         stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M15 19l-7-7 7-7"
+                        />
                     </svg>
 
                     Regresar
@@ -73,11 +87,12 @@
 
                         {{-- Tipo --}}
                         <div>
-                            <label class="form-label">
+                            <label for="tipo" class="form-label">
                                 Tipo de ajuste
                             </label>
 
                             <select
+                                id="tipo"
                                 name="tipo"
                                 x-model="tipo"
                                 class="form-input"
@@ -91,11 +106,12 @@
 
                         {{-- Producto --}}
                         <div>
-                            <label class="form-label">
+                            <label for="product_id" class="form-label">
                                 Producto
                             </label>
 
                             <select
+                                id="product_id"
                                 name="product_id"
                                 x-model="productId"
                                 @change="loadProduct"
@@ -124,18 +140,19 @@
 
                             @if ($products->isEmpty())
                                 <p class="mt-2 text-xs font-medium text-red-500">
-                                    No se encontraron productos en la base de datos.
+                                    No se encontraron productos en la sucursal activa.
                                 </p>
                             @endif
                         </div>
 
                         {{-- Código de barras --}}
                         <div>
-                            <label class="form-label">
+                            <label for="codigo_barras" class="form-label">
                                 Código de barras
                             </label>
 
                             <input
+                                id="codigo_barras"
                                 type="text"
                                 name="codigo_barras"
                                 x-model="codigo"
@@ -151,11 +168,12 @@
 
                         {{-- Cantidad --}}
                         <div>
-                            <label class="form-label">
+                            <label for="cantidad" class="form-label">
                                 Cantidad
                             </label>
 
                             <input
+                                id="cantidad"
                                 type="number"
                                 name="cantidad"
                                 step="0.01"
@@ -168,11 +186,12 @@
 
                         {{-- Descripción --}}
                         <div class="md:col-span-2">
-                            <label class="form-label">
+                            <label for="descripcion" class="form-label">
                                 Descripción / operación
                             </label>
 
                             <textarea
+                                id="descripcion"
                                 name="descripcion"
                                 rows="4"
                                 class="form-input"
@@ -192,14 +211,25 @@
                     <div class="flex gap-4">
 
                         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-100 text-cyan-700 dark:bg-cyan-900/50 dark:text-cyan-300">
-                            <svg xmlns="http://www.w3.org/2000/svg"
-                                 class="h-5 w-5"
-                                 fill="none"
-                                 viewBox="0 0 24 24"
-                                 stroke="currentColor"
-                                 stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16" />
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="h-5 w-5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M20 12H4"
+                                />
+
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M12 4v16"
+                                />
                             </svg>
                         </div>
 

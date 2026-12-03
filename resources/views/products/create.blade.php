@@ -1,6 +1,9 @@
 <x-app-layout>
+
     <x-slot name="header">
+
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
             <div>
                 <h2 class="text-xl font-semibold text-slate-800 dark:text-white">
                     Agregar producto
@@ -26,7 +29,9 @@
 
                 Regresar
             </a>
+
         </div>
+
     </x-slot>
 
     <div
@@ -34,13 +39,18 @@
         x-init="init()"
         class="py-6 sm:py-8"
     >
+
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
             {{-- ERRORES --}}
             @if ($errors->any())
+
                 <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 dark:border-red-900/60 dark:bg-red-950/30">
+
                     <div class="flex gap-3">
+
                         <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400">
+
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path
                                     stroke-linecap="round"
@@ -49,21 +59,29 @@
                                     d="M12 8v4m0 4h.01M10.29 3.86l-8.18 14A2 2 0 003.84 21h16.32a2 2 0 001.73-3.14l-8.18-14a2 2 0 00-3.42 0z"
                                 />
                             </svg>
+
                         </div>
 
                         <div>
+
                             <h3 class="font-semibold text-red-800 dark:text-red-300">
                                 Revisa la información ingresada
                             </h3>
 
                             <ul class="mt-1 list-disc space-y-1 pl-5 text-sm text-red-700 dark:text-red-400">
+
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
                                 @endforeach
+
                             </ul>
+
                         </div>
+
                     </div>
+
                 </div>
+
             @endif
 
 
@@ -72,17 +90,22 @@
                 action="{{ route('products.store') }}"
                 class="space-y-6"
             >
+
                 @csrf
+
 
                 {{-- ============================================================
                     DATOS GENERALES
                 ============================================================= --}}
+
                 <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
 
                     <div class="border-b border-slate-200 px-5 py-5 sm:px-6 dark:border-slate-700">
+
                         <div class="flex items-center gap-3">
 
                             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-400">
+
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path
                                         stroke-linecap="round"
@@ -91,9 +114,11 @@
                                         d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
                                     />
                                 </svg>
+
                             </div>
 
                             <div>
+
                                 <h3 class="text-base font-semibold text-slate-800 dark:text-white">
                                     Datos generales
                                 </h3>
@@ -101,16 +126,21 @@
                                 <p class="text-sm text-slate-500 dark:text-slate-400">
                                     Información principal del producto.
                                 </p>
+
                             </div>
 
                         </div>
+
                     </div>
 
 
                     <div class="grid grid-cols-1 gap-5 p-5 sm:p-6 md:grid-cols-2 lg:grid-cols-3">
 
+
                         {{-- Nombre --}}
+
                         <div class="md:col-span-2">
+
                             <label for="nombre" class="form-label">
                                 Nombre del producto
                                 <span class="text-red-500">*</span>
@@ -125,17 +155,21 @@
                                 class="form-input"
                                 placeholder="Ej. Pantalla LCD para iPhone 11"
                             />
+
                         </div>
 
 
                         {{-- Código --}}
+
                         <div>
+
                             <label for="codigo" class="form-label">
                                 SKU / Código de barras
                                 <span class="text-red-500">*</span>
                             </label>
 
                             <div class="flex gap-2">
+
                                 <input
                                     id="codigo"
                                     name="codigo"
@@ -152,6 +186,7 @@
                                     class="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 hover:text-cyan-600 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600 dark:hover:text-cyan-400"
                                     title="Generar código"
                                 >
+
                                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path
                                             stroke-linecap="round"
@@ -160,13 +195,18 @@
                                             d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 8h10v8H7z"
                                         />
                                     </svg>
+
                                 </button>
+
                             </div>
+
                         </div>
 
 
                         {{-- Proveedor --}}
+
                         <div>
+
                             <label for="supplier_id" class="form-label">
                                 Proveedor
                             </label>
@@ -176,22 +216,31 @@
                                 name="supplier_id"
                                 class="form-input"
                             >
-                                <option value="">Seleccionar proveedor</option>
+
+                                <option value="">
+                                    Seleccionar proveedor
+                                </option>
 
                                 @foreach ($suppliers as $supplier)
+
                                     <option
                                         value="{{ $supplier->id }}"
                                         @selected(old('supplier_id') == $supplier->id)
                                     >
                                         {{ $supplier->nombre }}
                                     </option>
+
                                 @endforeach
+
                             </select>
+
                         </div>
 
 
                         {{-- Categoría --}}
+
                         <div>
+
                             <label for="category_id" class="form-label">
                                 Categoría
                             </label>
@@ -203,24 +252,31 @@
                                 @change="filterSubcategories()"
                                 class="form-input"
                             >
+
                                 <option value="">
                                     Seleccionar categoría
                                 </option>
 
                                 @foreach ($categories as $category)
+
                                     <option
                                         value="{{ $category->id }}"
                                         @selected(old('category_id') == $category->id)
                                     >
                                         {{ $category->nombre }}
                                     </option>
+
                                 @endforeach
+
                             </select>
+
                         </div>
 
 
                         {{-- Subcategoría --}}
+
                         <div>
+
                             <label for="subcategory_id" class="form-label">
                                 Subcategoría
                             </label>
@@ -231,11 +287,13 @@
                                 x-model="subcategoryId"
                                 class="form-input"
                             >
+
                                 <option value="">
                                     Seleccionar subcategoría
                                 </option>
 
                                 @foreach ($subcategories as $subcategory)
+
                                     <option
                                         value="{{ $subcategory->id }}"
                                         data-parent="{{ $subcategory->categoria_padre_id }}"
@@ -243,13 +301,18 @@
                                     >
                                         {{ $subcategory->nombre }}
                                     </option>
+
                                 @endforeach
+
                             </select>
+
                         </div>
 
 
                         {{-- Descripción corta --}}
+
                         <div class="md:col-span-2">
+
                             <label for="descripcion_corta" class="form-label">
                                 Descripción corta
                             </label>
@@ -262,11 +325,14 @@
                                 class="form-input"
                                 placeholder="Descripción breve del producto"
                             />
+
                         </div>
 
 
                         {{-- Tipo de venta --}}
+
                         <div>
+
                             <label for="tipo_venta" class="form-label">
                                 Tipo de venta
                                 <span class="text-red-500">*</span>
@@ -278,6 +344,7 @@
                                 required
                                 class="form-input"
                             >
+
                                 <option
                                     value="unidad"
                                     @selected(old('tipo_venta', 'unidad') === 'unidad')
@@ -298,12 +365,16 @@
                                 >
                                     Metro
                                 </option>
+
                             </select>
+
                         </div>
 
 
                         {{-- Referencia --}}
+
                         <div>
+
                             <label for="referencia" class="form-label">
                                 Referencia
                             </label>
@@ -316,85 +387,112 @@
                                 class="form-input"
                                 placeholder="Modelo, referencia o código interno"
                             />
+
                         </div>
 
 
-                        {{-- Locación --}}
+                        {{-- SUCURSAL ACTIVA --}}
+
                         <div>
-                            <label for="sucursal_id" class="form-label">
-                                Locación
+
+                            <label class="form-label">
+                                Sucursal
                             </label>
 
-                            <select
-                                id="sucursal_id"
-                                name="sucursal_id"
-                                class="form-input"
-                            >
-                                <option value="">
-                                    Seleccionar sucursal
-                                </option>
+                            <div class="flex min-h-[46px] items-center gap-3 rounded-xl border border-cyan-200 bg-cyan-50 px-4 dark:border-cyan-900/60 dark:bg-cyan-950/20">
 
-                                @foreach ($branches as $branch)
-                                    <option
-                                        value="{{ $branch->id }}"
-                                        @selected(old('sucursal_id') == $branch->id)
+                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cyan-100 text-cyan-700 dark:bg-cyan-900/50 dark:text-cyan-400">
+
+                                    <svg
+                                        class="h-4 w-4"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
                                     >
-                                        {{ $branch->nombre }}
-                                    </option>
-                                @endforeach
-                            </select>
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01"
+                                        />
+                                    </svg>
+
+                                </div>
+
+                                <div class="min-w-0">
+
+                                    <p class="text-xs font-medium text-cyan-700 dark:text-cyan-400">
+                                        Sucursal activa
+                                    </p>
+
+                                    <p class="truncate text-sm font-semibold text-slate-800 dark:text-white">
+                                        {{ $activeBranch->nombre }}
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                El producto se registrará automáticamente en esta sucursal.
+                            </p>
+
                         </div>
 
 
                         {{-- APLICA DESCUENTO --}}
-<div>
-    <span class="form-label">
-        ¿Aplica descuento?
-    </span>
 
-    <div
-        class="flex min-h-[46px] items-center justify-between rounded-xl border px-4 transition
-               border-slate-200 bg-slate-50
-               dark:border-slate-600 dark:bg-slate-800"
-    >
+                        <div>
 
-        <span
-            class="text-sm font-medium"
-            :class="aplicaDescuento
-                ? 'text-cyan-700 dark:text-cyan-400'
-                : 'text-slate-500 dark:text-slate-400'"
-            x-text="aplicaDescuento ? 'Sí, aplica' : 'No aplica'"
-        ></span>
+                            <span class="form-label">
+                                ¿Aplica descuento?
+                            </span>
 
-        <button
-            type="button"
-            role="switch"
-            :aria-checked="aplicaDescuento"
-            @click="aplicaDescuento = !aplicaDescuento"
-            class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-slate-800"
-            :class="aplicaDescuento
-                ? 'bg-cyan-600'
-                : 'bg-slate-300 dark:bg-slate-600'"
-        >
-            <span
-                class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ease-in-out"
-                :class="aplicaDescuento
-                    ? 'translate-x-5'
-                    : 'translate-x-0'"
-            ></span>
-        </button>
+                            <div class="flex min-h-[46px] items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 transition dark:border-slate-600 dark:bg-slate-800">
 
-        <input
-            type="hidden"
-            name="aplica_descuento"
-            :value="aplicaDescuento ? 1 : 0"
-        >
+                                <span
+                                    class="text-sm font-medium"
+                                    :class="aplicaDescuento
+                                        ? 'text-cyan-700 dark:text-cyan-400'
+                                        : 'text-slate-500 dark:text-slate-400'"
+                                    x-text="aplicaDescuento ? 'Sí, aplica' : 'No aplica'"
+                                ></span>
 
-    </div>
-</div>
+                                <button
+                                    type="button"
+                                    role="switch"
+                                    :aria-checked="aplicaDescuento"
+                                    @click="aplicaDescuento = !aplicaDescuento"
+                                    class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-slate-800"
+                                    :class="aplicaDescuento
+                                        ? 'bg-cyan-600'
+                                        : 'bg-slate-300 dark:bg-slate-600'"
+                                >
+
+                                    <span
+                                        class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ease-in-out"
+                                        :class="aplicaDescuento
+                                            ? 'translate-x-5'
+                                            : 'translate-x-0'"
+                                    ></span>
+
+                                </button>
+
+                                <input
+                                    type="hidden"
+                                    name="aplica_descuento"
+                                    :value="aplicaDescuento ? 1 : 0"
+                                >
+
+                            </div>
+
+                        </div>
+
 
                         {{-- Descripción larga --}}
+
                         <div class="md:col-span-2 lg:col-span-3">
+
                             <label for="descripcion_larga" class="form-label">
                                 Descripción larga
                             </label>
@@ -406,21 +504,26 @@
                                 class="form-input resize-none"
                                 placeholder="Agrega información detallada sobre el producto..."
                             >{{ old('descripcion_larga') }}</textarea>
+
                         </div>
 
                     </div>
+
                 </section>
 
 
                 {{-- ============================================================
                     INVENTARIO
                 ============================================================= --}}
+
                 <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
 
                     <div class="border-b border-slate-200 px-5 py-5 sm:px-6 dark:border-slate-700">
+
                         <div class="flex items-center gap-3">
 
                             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-400">
+
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path
                                         stroke-linecap="round"
@@ -429,9 +532,11 @@
                                         d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
                                     />
                                 </svg>
+
                             </div>
 
                             <div>
+
                                 <h3 class="text-base font-semibold text-slate-800 dark:text-white">
                                     Inventario
                                 </h3>
@@ -439,77 +544,80 @@
                                 <p class="text-sm text-slate-500 dark:text-slate-400">
                                     Define cómo se controlará la existencia del producto.
                                 </p>
+
                             </div>
 
                         </div>
+
                     </div>
 
 
                     <div class="p-5 sm:p-6">
 
+
                         {{-- MANEJA SERIES --}}
-<div
-    class="rounded-2xl border p-4 transition
-           border-slate-200 bg-slate-50
-           dark:border-slate-600 dark:bg-slate-900/70"
->
 
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition dark:border-slate-600 dark:bg-slate-900/70">
 
-        <div>
-            <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                ¿Maneja series?
-            </p>
+                            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Activa esta opción si cada unidad debe identificarse mediante una serie.
-            </p>
-        </div>
+                                <div>
+
+                                    <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                        ¿Maneja series?
+                                    </p>
+
+                                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                        Activa esta opción si cada unidad debe identificarse mediante una serie.
+                                    </p>
+
+                                </div>
+
+                                <div class="flex items-center gap-3">
+
+                                    <span
+                                        class="text-sm font-medium"
+                                        :class="manejaSeries
+                                            ? 'text-cyan-700 dark:text-cyan-400'
+                                            : 'text-slate-500 dark:text-slate-400'"
+                                        x-text="manejaSeries ? 'Sí, maneja series' : 'No maneja series'"
+                                    ></span>
+
+                                    <button
+                                        type="button"
+                                        role="switch"
+                                        :aria-checked="manejaSeries"
+                                        @click="toggleSeries()"
+                                        class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+                                        :class="manejaSeries
+                                            ? 'bg-cyan-600'
+                                            : 'bg-slate-300 dark:bg-slate-600'"
+                                    >
+
+                                        <span
+                                            class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ease-in-out"
+                                            :class="manejaSeries
+                                                ? 'translate-x-5'
+                                                : 'translate-x-0'"
+                                        ></span>
+
+                                    </button>
+
+                                    <input
+                                        type="hidden"
+                                        name="maneja_series"
+                                        :value="manejaSeries ? 1 : 0"
+                                    >
+
+                                </div>
+
+                            </div>
+
+                        </div>
 
 
-        <div class="flex items-center gap-3">
-
-            <span
-                class="text-sm font-medium"
-                :class="manejaSeries
-                    ? 'text-cyan-700 dark:text-cyan-400'
-                    : 'text-slate-500 dark:text-slate-400'"
-                x-text="manejaSeries ? 'Sí, maneja series' : 'No maneja series'"
-            ></span>
-
-
-            <button
-                type="button"
-                role="switch"
-                :aria-checked="manejaSeries"
-                @click="toggleSeries()"
-                class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
-                :class="manejaSeries
-                    ? 'bg-cyan-600'
-                    : 'bg-slate-300 dark:bg-slate-600'"
-            >
-
-                <span
-                    class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ease-in-out"
-                    :class="manejaSeries
-                        ? 'translate-x-5'
-                        : 'translate-x-0'"
-                ></span>
-
-            </button>
-
-
-            <input
-                type="hidden"
-                name="maneja_series"
-                :value="manejaSeries ? 1 : 0"
-            >
-
-        </div>
-
-    </div>
-</div>
                         {{-- SERIES ACTIVADAS --}}
+
                         <div
                             x-show="manejaSeries"
                             x-cloak
@@ -522,13 +630,15 @@
                                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
                                     <div>
+
                                         <h4 class="text-sm font-semibold text-slate-800 dark:text-white">
                                             Series del producto
                                         </h4>
 
                                         <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                                            Registra las series y la sucursal donde se encuentran.
+                                            Registra las series correspondientes a este producto.
                                         </p>
+
                                     </div>
 
                                     <button
@@ -536,6 +646,7 @@
                                         @click="openSeriesForm()"
                                         class="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
                                     >
+
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path
                                                 stroke-linecap="round"
@@ -546,12 +657,14 @@
                                         </svg>
 
                                         Agregar serie
+
                                     </button>
 
                                 </div>
 
 
                                 {{-- FORMULARIO SERIE --}}
+
                                 <div
                                     x-show="showSeriesForm"
                                     x-cloak
@@ -559,61 +672,39 @@
                                     class="mt-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800"
                                 >
 
-                                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                    <div>
 
-                                        <div>
-                                            <label class="form-label">
-                                                Sucursal
-                                            </label>
+                                        <label class="form-label">
+                                            Número de serie
+                                        </label>
 
-                                            <select
-                                                x-model="newSeries.sucursal_id"
-                                                class="form-input"
+                                        <div class="flex gap-2">
+
+                                            <input
+                                                type="text"
+                                                x-model="newSeries.serie"
+                                                class="form-input min-w-0 flex-1"
+                                                placeholder="Ej. SN-2026-0001"
                                             >
-                                                <option value="">
-                                                    Seleccionar sucursal
-                                                </option>
 
-                                                @foreach ($branches as $branch)
-                                                    <option value="{{ $branch->id }}">
-                                                        {{ $branch->nombre }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </div>
+                                            <button
+                                                type="button"
+                                                @click="generateSeries()"
+                                                class="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 hover:text-cyan-600 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600 dark:hover:text-cyan-400"
+                                                title="Generar serie"
+                                            >
 
+                                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M4 4v5h5M20 20v-5h-5M5.64 18.36A9 9 0 1018.36 5.64L20 7"
+                                                    />
+                                                </svg>
 
-                                        <div>
-                                            <label class="form-label">
-                                                Número de serie
-                                            </label>
+                                            </button>
 
-                                            <div class="flex gap-2">
-
-                                                <input
-                                                    type="text"
-                                                    x-model="newSeries.serie"
-                                                    class="form-input min-w-0 flex-1"
-                                                    placeholder="Ej. SN-2026-0001"
-                                                >
-
-                                                <button
-                                                    type="button"
-                                                    @click="generateSeries()"
-                                                    class="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 hover:text-cyan-600 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600 dark:hover:text-cyan-400"
-                                                    title="Generar serie"
-                                                >
-                                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            stroke-width="2"
-                                                            d="M4 4v5h5M20 20v-5h-5M5.64 18.36A9 9 0 1018.36 5.64L20 7"
-                                                        />
-                                                    </svg>
-                                                </button>
-
-                                            </div>
                                         </div>
 
                                     </div>
@@ -643,6 +734,7 @@
 
 
                                 {{-- TABLA SERIES --}}
+
                                 <div
                                     x-show="series.length > 0"
                                     x-cloak
@@ -654,10 +746,8 @@
                                         <table class="min-w-full text-left text-sm">
 
                                             <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
+
                                                 <tr>
-                                                    <th class="px-4 py-3 font-semibold">
-                                                        Sucursal
-                                                    </th>
 
                                                     <th class="px-4 py-3 font-semibold">
                                                         Serie
@@ -666,7 +756,9 @@
                                                     <th class="px-4 py-3 text-right font-semibold">
                                                         Acción
                                                     </th>
+
                                                 </tr>
+
                                             </thead>
 
                                             <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
@@ -675,19 +767,11 @@
                                                     x-for="(item, index) in series"
                                                     :key="index"
                                                 >
+
                                                     <tr class="transition hover:bg-slate-50 dark:hover:bg-slate-700/40">
 
-                                                        <td class="px-4 py-3 text-slate-700 dark:text-slate-200">
-                                                            <span x-text="getBranchName(item.sucursal_id)"></span>
-
-                                                            <input
-                                                                type="hidden"
-                                                                :name="`series[${index}][sucursal_id]`"
-                                                                :value="item.sucursal_id"
-                                                            >
-                                                        </td>
-
                                                         <td class="px-4 py-3 font-medium text-slate-800 dark:text-white">
+
                                                             <span x-text="item.serie"></span>
 
                                                             <input
@@ -695,9 +779,11 @@
                                                                 :name="`series[${index}][serie]`"
                                                                 :value="item.serie"
                                                             >
+
                                                         </td>
 
                                                         <td class="px-4 py-3 text-right">
+
                                                             <button
                                                                 type="button"
                                                                 @click="removeSeries(index)"
@@ -705,9 +791,11 @@
                                                             >
                                                                 Quitar
                                                             </button>
+
                                                         </td>
 
                                                     </tr>
+
                                                 </template>
 
                                             </tbody>
@@ -720,11 +808,13 @@
 
 
                                 {{-- SIN SERIES --}}
+
                                 <div
                                     x-show="series.length === 0"
                                     x-cloak
                                     class="mt-5 rounded-xl border border-dashed border-slate-300 bg-white/70 px-4 py-8 text-center dark:border-slate-600 dark:bg-slate-800/60"
                                 >
+
                                     <p class="text-sm font-medium text-slate-600 dark:text-slate-300">
                                         Aún no has agregado ninguna serie.
                                     </p>
@@ -732,13 +822,16 @@
                                     <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                                         Agrega al menos una serie para guardar este producto.
                                     </p>
+
                                 </div>
 
                             </div>
+
                         </div>
 
 
                         {{-- SIN SERIES --}}
+
                         <div
                             x-show="!manejaSeries"
                             x-cloak
@@ -747,6 +840,7 @@
                         >
 
                             <div>
+
                                 <label for="stock_minimo" class="form-label">
                                     Existencia mínima
                                 </label>
@@ -761,10 +855,12 @@
                                     class="form-input"
                                     placeholder="0"
                                 />
+
                             </div>
 
 
                             <div>
+
                                 <label for="stock_maximo" class="form-label">
                                     Existencia máxima
                                 </label>
@@ -779,10 +875,12 @@
                                     class="form-input"
                                     placeholder="0"
                                 />
+
                             </div>
 
 
                             <div>
+
                                 <label for="stock" class="form-label">
                                     Existencia
                                 </label>
@@ -797,17 +895,20 @@
                                     class="form-input"
                                     placeholder="0"
                                 />
+
                             </div>
 
                         </div>
 
                     </div>
+
                 </section>
 
 
                 {{-- ============================================================
                     PRECIOS
                 ============================================================= --}}
+
                 <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
 
                     <div class="border-b border-slate-200 px-5 py-5 sm:px-6 dark:border-slate-700">
@@ -815,6 +916,7 @@
                         <div class="flex items-center gap-3">
 
                             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400">
+
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path
                                         stroke-linecap="round"
@@ -823,9 +925,11 @@
                                         d="M12 8c-1.657 0-3 1.12-3 2.5S10.343 13 12 13s3 1.12 3 2.5S13.657 18 12 18m0-10V6m0 12v-2m0-10a7 7 0 100 14 7 7 0 000-14z"
                                     />
                                 </svg>
+
                             </div>
 
                             <div>
+
                                 <h3 class="text-base font-semibold text-slate-800 dark:text-white">
                                     Precios
                                 </h3>
@@ -833,6 +937,7 @@
                                 <p class="text-sm text-slate-500 dark:text-slate-400">
                                     Configura el costo y los diferentes precios de venta.
                                 </p>
+
                             </div>
 
                         </div>
@@ -842,11 +947,16 @@
 
                     <div class="p-5 sm:p-6">
 
+
                         {{-- PRECIOS PRINCIPALES --}}
+
                         <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
 
+
                             {{-- Precio compra --}}
+
                             <div>
+
                                 <label for="costo_compra" class="form-label">
                                     Precio de compra
                                     <span class="text-red-500">*</span>
@@ -877,11 +987,14 @@
                                 <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
                                     Costo que tiene el producto para el negocio.
                                 </p>
+
                             </div>
 
 
                             {{-- Precio público --}}
+
                             <div>
+
                                 <label for="precio_publico" class="form-label">
                                     Precio público
                                     <span class="text-red-500">*</span>
@@ -912,10 +1025,12 @@
                                 <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
                                     Precio de venta al cliente.
                                 </p>
+
                             </div>
 
 
                             {{-- Ganancia --}}
+
                             <div>
 
                                 <label for="ganancia_porcentaje" class="form-label">
@@ -952,11 +1067,13 @@
 
 
                         {{-- INDICADOR DE GANANCIA --}}
+
                         <div class="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4 dark:border-emerald-900/60 dark:bg-emerald-950/20">
 
                             <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 
                                 <div>
+
                                     <p class="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
                                         Margen de ganancia
                                     </p>
@@ -964,13 +1081,16 @@
                                     <p class="text-xs text-emerald-700/80 dark:text-emerald-400/80">
                                         Se actualiza automáticamente con base en el precio de compra y el precio público.
                                     </p>
+
                                 </div>
 
                                 <div class="text-left sm:text-right">
+
                                     <span
                                         class="text-2xl font-bold text-emerald-700 dark:text-emerald-300"
                                         x-text="gananciaPorcentaje + '%'"
                                     ></span>
+
                                 </div>
 
                             </div>
@@ -979,9 +1099,11 @@
 
 
                         {{-- PRECIOS ADICIONALES --}}
+
                         <div class="mt-7">
 
                             <div class="mb-4">
+
                                 <h4 class="text-sm font-semibold text-slate-800 dark:text-white">
                                     Precios adicionales
                                 </h4>
@@ -989,6 +1111,7 @@
                                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                                     Configura precios alternativos para diferentes tipos de cliente.
                                 </p>
+
                             </div>
 
 
@@ -1039,12 +1162,14 @@
                         </div>
 
                     </div>
+
                 </section>
 
 
                 {{-- ============================================================
                     BOTONES
                 ============================================================= --}}
+
                 <div class="flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end dark:border-slate-700">
 
                     <a
@@ -1058,6 +1183,7 @@
                         type="submit"
                         class="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
                     >
+
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path
                                 stroke-linecap="round"
@@ -1068,19 +1194,24 @@
                         </svg>
 
                         Guardar producto
+
                     </button>
 
                 </div>
 
             </form>
+
         </div>
+
     </div>
 
 
     {{-- ================================================================
         ESTILOS
     ================================================================= --}}
+
     <style>
+
         [x-cloak] {
             display: none !important;
         }
@@ -1157,15 +1288,20 @@
         input[type="number"]::-webkit-outer-spin-button {
             opacity: 0.5;
         }
+
     </style>
 
 
     {{-- ================================================================
         ALPINE
     ================================================================= --}}
+
     <script>
+
         function productForm() {
+
             return {
+
                 manejaSeries: @json((bool) old('maneja_series', false)),
 
                 aplicaDescuento: @json((bool) old('aplica_descuento', false)),
@@ -1174,57 +1310,68 @@
 
                 subcategoryId: @json(old('subcategory_id', '')),
 
-                precioCompra: Number(@json(old('costo_compra', 0))) || 0,
+                precioCompra:
+                    Number(@json(old('costo_compra', 0))) || 0,
 
-                precioPublico: Number(@json(old('precio_publico', 0))) || 0,
+                precioPublico:
+                    Number(@json(old('precio_publico', 0))) || 0,
 
-                gananciaPorcentaje: Number(@json(old('ganancia_porcentaje', 0))) || 0,
+                gananciaPorcentaje:
+                    Number(@json(old('ganancia_porcentaje', 0))) || 0,
 
                 showSeriesForm: false,
 
                 newSeries: {
-                    sucursal_id: '',
                     serie: '',
                 },
 
                 series: [],
 
-                branches: @json(
-                    $branches->map(fn ($branch) => [
-                        'id' => (string) $branch->id,
-                        'nombre' => $branch->nombre,
-                    ])->values()
-                ),
-
                 init() {
+
                     this.filterSubcategories();
+
                     this.calcularGanancia();
+
                 },
 
                 generateCode() {
+
                     const random = Math.floor(
                         100000 + Math.random() * 900000
                     );
 
                     document.getElementById('codigo').value =
                         'PROD-' + random;
+
                 },
 
                 generateSeries() {
+
                     const random = Math.floor(
                         100000 + Math.random() * 900000
                     );
 
                     this.newSeries.serie =
                         'SN-' + random;
+
                 },
 
                 calcularGanancia() {
-                    const compra = Number(this.precioCompra) || 0;
-                    const publico = Number(this.precioPublico) || 0;
 
-                    if (compra <= 0 || publico <= 0) {
+                    const compra =
+                        Number(this.precioCompra) || 0;
+
+                    const publico =
+                        Number(this.precioPublico) || 0;
+
+                    if (
+                        compra <= 0 ||
+                        publico <= 0
+                    ) {
+
                         this.gananciaPorcentaje = 0;
+
                         return;
                     }
 
@@ -1232,89 +1379,101 @@
                         ((publico - compra) / compra) * 100;
 
                     this.gananciaPorcentaje =
-                        Math.max(0, ganancia).toFixed(2);
+                        Math.max(
+                            0,
+                            ganancia
+                        ).toFixed(2);
+
                 },
 
                 toggleSeries() {
-                    this.manejaSeries = !this.manejaSeries;
+
+                    this.manejaSeries =
+                        !this.manejaSeries;
 
                     if (!this.manejaSeries) {
+
                         this.showSeriesForm = false;
+
                         this.series = [];
+
                     }
+
                 },
 
                 openSeriesForm() {
+
                     this.showSeriesForm = true;
 
                     this.newSeries = {
-                        sucursal_id: '',
                         serie: '',
                     };
+
                 },
 
                 cancelSeriesForm() {
+
                     this.showSeriesForm = false;
 
                     this.newSeries = {
-                        sucursal_id: '',
                         serie: '',
                     };
+
                 },
 
                 addSeries() {
-                    if (!this.newSeries.sucursal_id) {
-                        alert('Selecciona una sucursal.');
-                        return;
-                    }
 
                     if (!this.newSeries.serie.trim()) {
-                        alert('Ingresa o genera una serie.');
+
+                        alert(
+                            'Ingresa o genera una serie.'
+                        );
+
                         return;
                     }
 
                     const serie =
                         this.newSeries.serie.trim();
 
-                    const duplicate = this.series.some(
-                        item =>
-                            item.serie.toLowerCase() ===
-                            serie.toLowerCase()
-                    );
+                    const duplicate =
+                        this.series.some(
+                            item =>
+                                item.serie.toLowerCase() ===
+                                serie.toLowerCase()
+                        );
 
                     if (duplicate) {
-                        alert('Esta serie ya fue agregada.');
+
+                        alert(
+                            'Esta serie ya fue agregada.'
+                        );
+
                         return;
                     }
 
                     this.series.push({
-                        sucursal_id:
-                            this.newSeries.sucursal_id,
-
                         serie: serie,
                     });
 
                     this.cancelSeriesForm();
+
                 },
 
                 removeSeries(index) {
-                    this.series.splice(index, 1);
-                },
 
-                getBranchName(id) {
-                    const branch = this.branches.find(
-                        item =>
-                            String(item.id) === String(id)
+                    this.series.splice(
+                        index,
+                        1
                     );
 
-                    return branch
-                        ? branch.nombre
-                        : 'Sucursal';
                 },
 
                 filterSubcategories() {
+
                     const select =
-                        document.getElementById('subcategory_id');
+                        document.getElementById(
+                            'subcategory_id'
+                        );
 
                     if (!select) {
                         return;
@@ -1323,10 +1482,14 @@
                     const currentValue =
                         this.subcategoryId;
 
-                    Array.from(select.options).forEach(option => {
+                    Array.from(
+                        select.options
+                    ).forEach(option => {
 
                         if (!option.value) {
+
                             option.hidden = false;
+
                             return;
                         }
 
@@ -1336,7 +1499,8 @@
                         option.hidden =
                             this.categoryId &&
                             parentId !==
-                            String(this.categoryId);
+                                String(this.categoryId);
+
                     });
 
                     const selectedOption =
@@ -1349,10 +1513,17 @@
                         selectedOption &&
                         selectedOption.hidden
                     ) {
+
                         this.subcategoryId = '';
+
                     }
+
                 },
+
             };
+
         }
+
     </script>
+
 </x-app-layout>

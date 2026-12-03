@@ -32,16 +32,25 @@ class InventoryAdjustment extends Model
 
     public function producto(): BelongsTo
     {
-        return $this->belongsTo(Product::class, 'product_id');
+        return $this->belongsTo(
+            Product::class,
+            'product_id'
+        );
     }
 
     public function usuarioRegistro(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'usuario_registro_id');
+        return $this->belongsTo(
+            User::class,
+            'usuario_registro_id'
+        );
     }
 
     public function usuarioAprobo(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'usuario_aprobo_id');
+        return $this->belongsTo(
+            User::class,
+            'usuario_aprobo_id'
+        );
     }
 }
